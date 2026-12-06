@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 
 type Overview = {
@@ -30,15 +32,15 @@ export default function AdminPage() {
 
   return <main className="min-h-screen bg-[#f7f5f1] text-[#282321]">
     <header className="flex items-center justify-between border-b border-[#e5ded7] bg-white px-6 py-5 md:px-12">
-      <a href="/" className="font-serif text-2xl">zee<span className="text-[#b76e79]">city</span>.</a>
+      <Link href="/" className="font-serif text-2xl">zee<span className="text-[#b76e79]">city</span>.</Link>
       <div className="flex items-center gap-5 text-xs uppercase tracking-widest"><span>Store administration</span><button onClick={logout}>Sign out</button></div>
     </header>
     <div className="mx-auto max-w-7xl px-6 py-10 md:px-12">
       <p className="text-xs uppercase tracking-[.2em] text-[#b76e79]">Overview</p>
       <h1 className="mt-2 font-serif text-4xl">Good morning.</h1>
-      <p className="mt-2 text-sm text-[#77716d]">A clear view of what's happening at Zeecity.</p>
+      <p className="mt-2 text-sm text-[#77716d]">A clear view of what&apos;s happening at Zeecity.</p>
       {busy && <p className="mt-10 text-sm">Loading your store…</p>}
-      {error && <div className="mt-8 border border-[#e4c6c6] bg-white p-5 text-sm">{error} <a className="underline" href="/account">Sign in with an administrator account.</a></div>}
+      {error && <div className="mt-8 border border-[#e4c6c6] bg-white p-5 text-sm">{error} <Link className="underline" href="/account">Sign in with an administrator account.</Link></div>}
       {data && <>
         <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[["Products", data.metrics.products],["Orders",data.metrics.orders],["Customers",data.metrics.customers],["Paid revenue",money(data.metrics.revenueKobo)]].map(([label,value])=><div key={String(label)} className="border border-[#e8e1da] bg-white p-6"><p className="text-xs uppercase tracking-widest text-[#77716d]">{label}</p><p className="mt-4 font-serif text-3xl">{value}</p></div>)}
@@ -49,7 +51,7 @@ export default function AdminPage() {
           </section>
           <section className="border border-[#e8e1da] bg-white p-6"><h2 className="font-serif text-2xl">Stock attention</h2>{data.lowStock.length===0?<p className="mt-5 text-sm text-[#77716d]">No low-stock products.</p>:data.lowStock.map(p=><div key={p.id} className="flex justify-between gap-4 border-b border-[#eee8e2] py-4 text-sm"><span>{p.name}<small className="block text-[#77716d]">{p.sku}</small></span><strong>{p.stockQuantity} left</strong></div>)}</section>
         </div>
-        <div className="mt-8 flex flex-wrap gap-3">{[["Manage products","/admin/products"],["Manage orders","/admin/orders"],["View storefront","/"]].map(([label,href])=><a key={href} href={href} className="border border-[#292321] px-5 py-3 text-xs uppercase tracking-widest hover:bg-[#292321] hover:text-white">{label} ↗</a>)}</div>
+        <div className="mt-8 flex flex-wrap gap-3">{[["Manage products","/admin/products"],["Manage orders","/admin/orders"],["View storefront","/"]].map(([label,href])=><Link key={href} href={href} className="border border-[#292321] px-5 py-3 text-xs uppercase tracking-widest hover:bg-[#292321] hover:text-white">{label} ↗</Link>)}</div>
       </>}
     </div>
   </main>;
