@@ -7,12 +7,38 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole { CUSTOMER ADMIN }
-enum OrderStatus { PENDING PAID PROCESSING SHIPPED DELIVERED CANCELLED REFUNDED }
-enum PaymentStatus { PENDING SUCCESS FAILED REFUNDED }
-enum PaymentProvider { PAYSTACK }
-enum DiscountType { PERCENTAGE FIXED }
-enum InventoryMovementType { RESTOCK SALE ADJUSTMENT RETURN }
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+enum PaymentProvider {
+  PAYSTACK
+}
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+enum InventoryMovementType {
+  RESTOCK
+  SALE
+  ADJUSTMENT
+  RETURN
+}
 
 model User {
   id           String   @id @default(cuid())
