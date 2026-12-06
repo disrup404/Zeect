@@ -6,7 +6,7 @@ A full redevelopment of the Zeecity Cosmetics storefront and commerce platform.
 - Next.js App Router + React + TypeScript
 - PostgreSQL + Prisma ORM
 - Paystack for NGN payments
-- Managed image storage for product media
+- Product catalogue with managed image URLs (direct cloud uploads remain to be connected)
 - Vercel-compatible deployment
 
 ## Development setup
@@ -15,7 +15,7 @@ A full redevelopment of the Zeecity Cosmetics storefront and commerce platform.
 3. Install dependencies with `npm install`.
 4. Generate the Prisma client: `npm run db:generate`.
 5. Apply the checked-in PostgreSQL migration and seed categories: `npm run db:setup`.
-6. Provision the first administrator using `ADMIN_EMAIL`, `ADMIN_PASSWORD` (14+ characters), and `ADMIN_NAME`, then run `npm run db:seed-admin`.
+7. Provision the first administrator using `ADMIN_EMAIL`, `ADMIN_PASSWORD` (14+ characters), and `ADMIN_NAME`, then run `npm run db:seed-admin`.
 8. Start the app with `npm run dev`.
 
 ## Environment variables
@@ -23,7 +23,7 @@ See `.env.example`. Configure `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `CRON_SE
 
 ## Commerce invariants
 - Product prices and totals are integer kobo values; never trust client-submitted prices.
-- Inventory is reserved transactionally for 30 minutes at checkout. Vercel Cron releases expired unpaid reservations every 15 minutes.
+- Inventory is reserved transactionally for 30 minutes at checkout. The configured Vercel Cron releases expired unpaid reservations every 15 minutes; deploy on a plan that supports this schedule, or configure an external scheduler to call the protected endpoint.
 - Payment success must be confirmed server-side with Paystack before an order is marked paid.
 - Verify reference, amount, currency and successful status; make webhook processing idempotent.
 - Do not decrement stock from a browser redirect. Reserve/decrement stock transactionally after verified payment, with duplicate-event protection.
