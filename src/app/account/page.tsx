@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { FormEvent, useState } from "react";
 
 export default function AccountPage() {
@@ -24,7 +26,7 @@ export default function AccountPage() {
 
   return <main className="flex min-h-screen items-center justify-center bg-[#f8f5f0] px-5 py-12 text-[#25211f]">
     <section className="w-full max-w-md bg-white p-8 shadow-sm md:p-12">
-      <a href="/" className="font-serif text-3xl">zee<span className="text-[#b76e79]">city</span>.</a>
+      <Link href="/" className="font-serif text-3xl">zee<span className="text-[#b76e79]">city</span>.</Link>
       <p className="mt-10 text-[10px] uppercase tracking-[.2em] text-[#b76e79]">Your Zeecity account</p>
       <h1 className="mt-2 font-serif text-4xl">{mode==="login"?"Welcome back.":"Create an account."}</h1>
       <p className="mt-3 text-sm leading-6 text-[#77716d]">{mode==="login"?"Sign in to view your orders and manage your details.":"A little more convenience for your next beauty ritual."}</p>
@@ -36,7 +38,7 @@ export default function AccountPage() {
         <button disabled={busy} className="w-full bg-[#292321] px-5 py-4 text-xs uppercase tracking-[.16em] text-white disabled:opacity-60">{busy?"Please wait…":mode==="login"?"Sign in":"Create account"}</button>
       </form>
       <p className="mt-6 text-sm text-[#77716d]">{mode==="login"?"New to Zeecity?":"Already have an account?"} <button className="text-[#9c5965] underline" onClick={()=>{setMode(mode==="login"?"register":"login");setError("");}}>{mode==="login"?"Create an account":"Sign in"}</button></p>
-      <a href="/" className="mt-8 inline-block text-xs uppercase tracking-widest">← Back to store</a>
+      <Link href="/" className="mt-8 inline-block text-xs uppercase tracking-widest">← Back to store</Link>
     </section>
   </main>;
 }
