@@ -10,7 +10,7 @@ async function getProduct(slug: string) {
   return prisma.product.findFirst({
     where: { slug, isActive: true, isPublished: true },
     select: {
-      name: true, description: true, shortDescription: true, priceKobo: true,
+      id: true, name: true, description: true, shortDescription: true, priceKobo: true,
       compareAtPriceKobo: true, stockQuantity: true,
       category: { select: { name: true, slug: true } },
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-7 text-xl">{formatNaira(product.priceKobo)}</p>
           {product.compareAtPriceKobo && product.compareAtPriceKobo > product.priceKobo && <p className="mt-1 text-sm text-[#77716d] line-through">{formatNaira(product.compareAtPriceKobo)}</p>}
           <p className="mt-5 text-xs uppercase tracking-[.12em] text-[#77716d]">{product.stockQuantity > 0 ? "In stock" : "Currently unavailable"}</p>
-          <AddToCart product={{ id: (await prisma.product.findUniqueOrThrow({ where: { slug }, select: { id: true } })).id, name: product.name, slug, priceKobo: product.priceKobo, imageUrl: image?.url ?? null, stockQuantity: product.stockQuantity }} />
+          <AddToCart product={{ id: product.id, name: product.name, slug, priceKobo: product.priceKobo, imageUrl: image?.url ?? null, stockQuantity: product.stockQuantity }} />
           <div className="mt-10 border-t border-[#e9e2dc] pt-7">
             <h2 className="font-serif text-2xl">Product details</h2>
             <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#77716d]">{product.description ?? product.shortDescription ?? "More product details will be available soon."}</p>
