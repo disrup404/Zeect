@@ -14,13 +14,12 @@ A full redevelopment of the Zeecity Cosmetics storefront and commerce platform.
 2. Copy `.env.example` to `.env` and provide a PostgreSQL connection string.
 3. Install dependencies with `npm install`.
 4. Generate the Prisma client: `npm run db:generate`.
-5. Apply the schema: `npm run db:push` (development only; use reviewed migrations for production).
-6. Seed the initial categories with `npm run db:seed`.
-7. Provision the first administrator using `ADMIN_EMAIL`, `ADMIN_PASSWORD` (14+ characters), and `ADMIN_NAME`, then run `npm run db:seed-admin`.
+5. Apply the checked-in PostgreSQL migration and seed categories: `npm run db:setup`.
+6. Provision the first administrator using `ADMIN_EMAIL`, `ADMIN_PASSWORD` (14+ characters), and `ADMIN_NAME`, then run `npm run db:seed-admin`.
 8. Start the app with `npm run dev`.
 
 ## Environment variables
-See `.env.example`. Configure `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `CRON_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `PAYSTACK_SECRET_KEY` before release. Never commit a real `.env`, Paystack secret, database password, or cloud-storage secret. Set `SHIPPING_FEE_KOBO` to the delivery fee in kobo; it defaults to zero until delivery pricing is decided.
+See `.env.example`. Configure `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `CRON_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `PAYSTACK_SECRET_KEY` before release. Never commit a real `.env`, Paystack secret, database password, or cloud-storage secret. Set `SHIPPING_FEE_KOBO` and `NEXT_PUBLIC_SHIPPING_FEE_KOBO` to the same delivery fee in kobo; they default to zero until delivery pricing is decided.
 
 ## Commerce invariants
 - Product prices and totals are integer kobo values; never trust client-submitted prices.
