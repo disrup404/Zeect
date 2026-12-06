@@ -82,13 +82,14 @@ export async function POST(request: NextRequest) {
         amount: subtotalKobo,
         currency: "NGN",
         reference: order.payment!.reference,
+        channels: ["card", "bank", "bank_transfer", "ussd", "mobile_money"],
         callback_url: `${origin}/checkout/verify`,
         metadata: { orderId: order.id, orderNumber: order.orderNumber },
       }),
       cache: "no-store",
     });
-    const result = await init.json();
-    if (!init.ok || !result.status || !result.data?.authorization_url) {
+    const result = await init.json().catch(() => null);
+    if (!init.ok || !result?.status || !result.data?.authorization_url) {
       await prisma.$transaction(async tx => {
         for (const item of await tx.orderItem.findMany({ where: { orderId: order.id } })) if (item.productId) await tx.product.update({ where: { id: item.productId }, data: { reservedQuantity: { decrement: item.quantity } } });
         await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED", reservationExpiresAt: null } });
