@@ -74,6 +74,7 @@ model Product {
   priceKobo      Int
   compareAtPriceKobo Int?
   stockQuantity  Int @default(0)
+  reservedQuantity Int @default(0)
   lowStockThreshold Int @default(5)
   isActive       Boolean @default(false)
   isFeatured     Boolean @default(false)
@@ -129,6 +130,7 @@ model Order {
   currency          String @default("NGN")
   status            OrderStatus @default(PENDING)
   paymentStatus     PaymentStatus @default(PENDING)
+  reservationExpiresAt DateTime?
   user              User? @relation(fields: [userId], references: [id], onDelete: SetNull)
   address           Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
   items             OrderItem[]
