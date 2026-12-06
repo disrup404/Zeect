@@ -1,0 +1,13 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Order = { orderNumber: string; status: string; paymentStatus: string; totalKobo: number; createdAt: string; items: { productName: string; quantity: number }[] };
+const money = (kobo: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(kobo / 100);
+
+export default function OrdersPage() {
+  const [orders,setOrders]=useState<Order[]>([]);
+  const [error,setError]=useState("Loading your orders…");
+  useEffect(()=>{fetch("/api/account/orders").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error);setOrders(d.data);setError("");}).catch(e=>setError(e.message));},[]);
+  return <main className="min-h-screen bg-[#f8f5f0] px-5 py-12 text-[#25211f]"><div className="mx-auto max-w-4xl"><a href="/" className="font-serif text-3xl">zee<span className="text-[#b76e79]">city</span>.</a><h1 className="mt-12 font-serif text-4xl">Your orders</h1>{error&&<p className="mt-6 text-sm">{error} {error.includes("Sign in")&&<a className="underline" href="/account">Sign in</a>}</p>}{orders.map(o=><article key={o.orderNumber} className="mt-5 border border-[#e5ded7] bg-white p-6"><div className="flex flex-wrap justify-between gap-3"><strong>{o.orderNumber}</strong><span className="text-xs uppercase tracking-widest">{o.status} · {o.paymentStatus}</span></div><p className="mt-3 text-sm text-[#77716d]">{new Date(o.createdAt).toLocaleDateString("en-NG")} · {o.items.map(i=>`${i.productName} × ${i.quantity}`).join(", ")}</p><p className="mt-4 font-serif text-xl">{money(o.totalKobo)}</p></article>)}</div></main>;
+}
