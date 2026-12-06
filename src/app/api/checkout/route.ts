@@ -33,32 +33,42 @@ export async function POST(request: NextRequest) {
   const ids = [...quantities.keys()];
 
   try {
-    const products = await prisma.product.findMany({
-      where: { id: { in: ids }, isActive: true, isPublished: true },
-      select: { id: true, name: true, sku: true, priceKobo: true, stockQuantity: true },
-    });
-    if (products.length !== ids.length) return NextResponse.json({ error: "One or more products are unavailable." }, { status: 400 });
+    const order = await prisma.$transaction(async tx => {
+      const products = await tx.product.findMany({
+        where: { id: { in: ids }, isActive: true, isPublished: true },
+        select: { id: true, name: true, sku: true, priceKobo: true, stockQuantity: true, reservedQuantity: true },
+      });
+      if (products.length !== ids.length) throw new Error("PRODUCT_UNAVAILABLE");
+      const orderItems = products.map(p => {
+        const quantity = quantities.get(p.id)!;
+        if (p.stockQuantity - p.reservedQuantity < quantity) throw new Error("INSUFFICIENT_STOCK");
+        return { productId: p.id, productName: p.name, productSku: p.sku, unitPriceKobo: p.priceKobo, quantity, lineTotalKobo: p.priceKobo * quantity };
+      });
+      const subtotalKobo = orderItems.reduce((sum, item) => sum + item.lineTotalKobo, 0);
+      if (!Number.isSafeInteger(subtotalKobo) || subtotalKobo < 10000) throw new Error("MINIMUM_AMOUNT");
+      for (const item of orderItems) {
+        const updated = await tx.product.updateMany({
+          where: { id: item.productId!, stockQuantity: { gte: item.quantity }, reservedQuantity: { lte: products.find(p => p.id === item.productId)!.stockQuantity - item.quantity } },
+          data: { reservedQuantity: { increment: item.quantity } },
+        });
+        if (updated.count !== 1) throw new Error("INSUFFICIENT_STOCK");
+      }
+      return tx.order.create({
+        data: {
+          orderNumber: `ZC-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`,
+          userId: session?.id,
+          customerName, customerEmail, customerPhone,
+          shippingAddress: address,
+          subtotalKobo, totalKobo: subtotalKobo, currency: "NGN",
+          reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+          items: { create: orderItems },
+          payment: { create: { reference: randomUUID().replaceAll("-", ""), amountKobo: subtotalKobo, currency: "NGN" } },
+        },
+        include: { payment: true },
+      });
+    }, { isolationLevel: "Serializable" });
 
-    const orderItems = products.map(p => {
-      const quantity = quantities.get(p.id)!;
-      if (p.stockQuantity < quantity) throw new Error("INSUFFICIENT_STOCK");
-      return { productId: p.id, productName: p.name, productSku: p.sku, unitPriceKobo: p.priceKobo, quantity, lineTotalKobo: p.priceKobo * quantity };
-    });
-    const subtotalKobo = orderItems.reduce((sum, item) => sum + item.lineTotalKobo, 0);
-    if (!Number.isSafeInteger(subtotalKobo) || subtotalKobo < 10000) return NextResponse.json({ error: "The minimum payment amount is ₦100." }, { status: 400 });
-
-    const order = await prisma.order.create({
-      data: {
-        orderNumber: `ZC-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`,
-        userId: session?.id,
-        customerName, customerEmail, customerPhone,
-        shippingAddress: address,
-        subtotalKobo, totalKobo: subtotalKobo, currency: "NGN",
-        items: { create: orderItems },
-        payment: { create: { reference: randomUUID().replaceAll("-", ""), amountKobo: subtotalKobo, currency: "NGN" } },
-      },
-      include: { payment: true },
-    });
+    const subtotalKobo = order.totalKobo;
 
     const origin = process.env.APP_URL || request.nextUrl.origin;
     const init = await fetch("https://api.paystack.co/transaction/initialize", {
@@ -76,14 +86,19 @@ export async function POST(request: NextRequest) {
     });
     const result = await init.json();
     if (!init.ok || !result.status || !result.data?.authorization_url) {
-      await prisma.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
-      await prisma.payment.update({ where: { id: order.id }, data: { status: "FAILED" } }).catch(() => undefined);
+      await prisma.$transaction(async tx => {
+        for (const item of await tx.orderItem.findMany({ where: { orderId: order.id } })) if (item.productId) await tx.product.update({ where: { id: item.productId }, data: { reservedQuantity: { decrement: item.quantity } } });
+        await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED", reservationExpiresAt: null } });
+        await tx.payment.update({ where: { orderId: order.id }, data: { status: "FAILED" } });
+      });
       return NextResponse.json({ error: "Payment could not be started. Please try again." }, { status: 502 });
     }
     await prisma.payment.update({ where: { orderId: order.id }, data: { accessCode: result.data.access_code } });
     return NextResponse.json({ authorizationUrl: result.data.authorization_url, reference: order.payment!.reference, orderNumber: order.orderNumber });
   } catch (error) {
     if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") return NextResponse.json({ error: "One or more items no longer have enough stock." }, { status: 409 });
+    if (error instanceof Error && error.message === "PRODUCT_UNAVAILABLE") return NextResponse.json({ error: "One or more products are unavailable." }, { status: 400 });
+    if (error instanceof Error && error.message === "MINIMUM_AMOUNT") return NextResponse.json({ error: "The minimum payment amount is ₦100." }, { status: 400 });
     return NextResponse.json({ error: "Checkout could not be completed." }, { status: 500 });
   }
 }
