@@ -28,6 +28,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
   try {
     const product = await prisma.$transaction(async tx => {
       const before = await tx.product.findUniqueOrThrow({ where: { id } });
+      if (parsed.data.stockQuantity !== undefined && parsed.data.stockQuantity < before.reservedQuantity) throw new Error("STOCK_BELOW_RESERVED");
       const updated = await tx.product.update({ where: { id }, data: parsed.data });
       if (parsed.data.stockQuantity !== undefined && parsed.data.stockQuantity !== before.stockQuantity) {
         await tx.inventoryMovement.create({ data: { productId: id, type: "ADJUSTMENT", quantity: parsed.data.stockQuantity - before.stockQuantity, note: "Admin stock adjustment" } });
@@ -35,7 +36,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
       return updated;
     });
     return NextResponse.json({ product });
-  } catch { return NextResponse.json({ error: "Product not found or update conflict." }, { status: 404 }); }
+  } catch (error) { if (error instanceof Error && error.message === "STOCK_BELOW_RESERVED") return NextResponse.json({ error: "Stock cannot be set below the quantity currently reserved for checkout." }, { status: 409 }); return NextResponse.json({ error: "Product not found or update conflict." }, { status: 404 }); }
 }
 
 export async function DELETE(_request: NextRequest, { params }: Context) {
