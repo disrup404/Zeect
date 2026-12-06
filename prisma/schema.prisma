@@ -157,6 +157,10 @@ model Order {
   status            OrderStatus @default(PENDING)
   paymentStatus     PaymentStatus @default(PENDING)
   reservationExpiresAt DateTime?
+  shippingCarrier String?
+  trackingCode String?
+  shippedAt DateTime?
+  deliveredAt DateTime?
   user              User? @relation(fields: [userId], references: [id], onDelete: SetNull)
   address           Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
   items             OrderItem[]
