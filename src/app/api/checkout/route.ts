@@ -87,6 +87,7 @@ export async function POST(request: NextRequest) {
         metadata: { orderId: order.id, orderNumber: order.orderNumber },
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
     const result = await init.json().catch(() => null);
     if (!init.ok || !result?.status || !result.data?.authorization_url) {
