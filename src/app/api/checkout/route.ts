@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
           subtotalKobo, shippingFeeKobo, totalKobo, currency: "NGN",
           reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
           items: { create: orderItems },
-          payment: { create: { reference: randomUUID().replaceAll("-", ""), amountKobo: subtotalKobo, currency: "NGN" } },
+          payment: { create: { reference: randomUUID().replaceAll("-", ""), amountKobo: totalKobo, currency: "NGN" } },
         },
         include: { payment: true },
       });
