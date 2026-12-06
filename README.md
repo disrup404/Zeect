@@ -23,7 +23,7 @@ See `.env.example`. Configure `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `CRON_SE
 
 ## Commerce invariants
 - Product prices and totals are integer kobo values; never trust client-submitted prices.
-- Inventory is reserved transactionally for 30 minutes at checkout. The configured Vercel Cron releases expired unpaid reservations every 15 minutes; deploy on a plan that supports this schedule, or configure an external scheduler to call the protected endpoint.
+- Inventory is reserved transactionally for 30 minutes at checkout. The protected `/api/cron/expire-orders` endpoint releases expired unpaid reservations. Configure an external scheduler to call it every 15 minutes with `Authorization: Bearer <CRON_SECRET>` before accepting real orders. Vercel Hobby does not support schedules more frequent than once per day, so its built-in cron is intentionally not configured in this branch.
 - Payment success must be confirmed server-side with Paystack before an order is marked paid.
 - Verify reference, amount, currency and successful status; make webhook processing idempotent.
 - Do not decrement stock from a browser redirect. Reserve/decrement stock transactionally after verified payment, with duplicate-event protection.
