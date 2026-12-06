@@ -25,7 +25,7 @@ export default async function Home() {
     <div className="announcement">A considered approach to everyday beauty · Welcome to Zeecity Cosmetics</div>
     <header className="site-header">
       <a className="brand" href="/">zee<span>city</span>.</a>
-      <nav className="nav"><a href="#shop">Shop</a><a href="#categories">Categories</a><a href="#story">Our story</a><a href="#contact">Contact</a></nav>
+      <nav className="nav"><a href="#shop">Shop</a><a href="#categories">Categories</a><a href="/search">Search</a><a href="#story">Our story</a><a href="#contact">Contact</a></nav>
       <div className="header-actions"><a href="/account">Account</a><a href="/cart">Bag ↗</a></div>
     </header>
     <section className="hero">
