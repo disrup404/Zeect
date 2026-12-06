@@ -9,7 +9,7 @@ export async function GET() {
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
     select: {
-      orderNumber: true, status: true, paymentStatus: true, totalKobo: true, currency: true, createdAt: true,
+      orderNumber: true, status: true, paymentStatus: true, totalKobo: true, currency: true, createdAt: true, shippingCarrier: true, trackingCode: true, shippedAt: true, deliveredAt: true,
       items: { select: { productName: true, quantity: true, unitPriceKobo: true, lineTotalKobo: true } },
     },
     take: 50,
