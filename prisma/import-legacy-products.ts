@@ -32,7 +32,7 @@ const imageSets: Record<string, string[]> = {
 
 function categoryFor(value: string) {
   const text = value.toLowerCase();
-  if (/hair|shampoo|conditioner|wig|gel|edge|oil/.test(text)) return { name: "Hair care", slug: "hair-care", group: "hair" };
+  if (/hair|shampoo|conditioner|wig|gel|edge control|hair oil/.test(text)) return { name: "Hair care", slug: "hair-care", group: "hair" };
   if (/perfume|fragrance|body mist|cologne|scent/.test(text)) return { name: "Fragrance", slug: "fragrance", group: "fragrance" };
   if (/makeup|lipstick|foundation|powder|mascara|eyeliner|concealer/.test(text)) return { name: "Makeup", slug: "makeup", group: "makeup" };
   if (/soap|lotion|body|cream|shea|scrub|deodorant/.test(text)) return { name: "Body care", slug: "body-care", group: "body" };
@@ -89,6 +89,10 @@ async function main() {
       update: {
         name: row.name.trim(), categoryId: categoryRecord.id, shortDescription: row.description?.trim() || null,
         description: row.description?.trim() || null, priceKobo: Math.round(priceNaira * 100),
+        images: {
+          deleteMany: {},
+          create: images.map((url, imageIndex) => ({ url, alt: `${row.name} - product view ${imageIndex + 1}`, sortOrder: imageIndex })),
+        },
       },
       create: {
         name: row.name.trim(), slug: `${slug}-${index + 1}`, sku, categoryId: categoryRecord.id,
