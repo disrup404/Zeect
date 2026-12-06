@@ -18,12 +18,13 @@ export async function fulfillVerifiedPayment(data: VerifiedPayment) {
     if (payment.currency !== data.currency) throw new Error("PAYMENT_CURRENCY_MISMATCH");
     if (payment.status === "SUCCESS" && payment.order.paymentStatus === "SUCCESS") return payment.order;
     if (payment.order.status === "CANCELLED") throw new Error("ORDER_CANCELLED");
+    if (payment.order.reservationExpiresAt && payment.order.reservationExpiresAt < new Date()) throw new Error("RESERVATION_EXPIRED");
 
     for (const item of payment.order.items) {
       if (!item.productId) continue;
       const changed = await tx.product.updateMany({
-        where: { id: item.productId, stockQuantity: { gte: item.quantity }, isActive: true },
-        data: { stockQuantity: { decrement: item.quantity } },
+        where: { id: item.productId, stockQuantity: { gte: item.quantity }, reservedQuantity: { gte: item.quantity }, isActive: true },
+        data: { stockQuantity: { decrement: item.quantity }, reservedQuantity: { decrement: item.quantity } },
       });
       if (changed.count !== 1) throw new Error("INSUFFICIENT_STOCK_AT_PAYMENT");
       await tx.inventoryMovement.create({
@@ -37,7 +38,7 @@ export async function fulfillVerifiedPayment(data: VerifiedPayment) {
     });
     return tx.order.update({
       where: { id: payment.order.id },
-      data: { status: "PROCESSING", paymentStatus: "SUCCESS" },
+      data: { status: "PROCESSING", paymentStatus: "SUCCESS", reservationExpiresAt: null },
     });
   }, { isolationLevel: "Serializable" });
 }
