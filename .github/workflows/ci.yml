@@ -17,6 +17,20 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: zeecity
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d zeecity"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +44,14 @@ jobs:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Generate Prisma client
         run: npx prisma generate
+      - name: Apply production migrations to test PostgreSQL
+        run: npm run db:deploy
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+      - name: Seed initial catalogue categories
+        run: npm run db:seed
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Type-check
         run: npx tsc --noEmit
       - name: Lint
