@@ -38,6 +38,22 @@ function categoryFor(value: string) {
   if (/soap|lotion|body|cream|shea|scrub|deodorant/.test(text)) return { name: "Body care", slug: "body-care", group: "body" };
   return { name: "Skincare", slug: "skincare", group: "skincare" };
 }
+function imagesFor(productName: string, group: string) {
+  const text = productName.toLowerCase();
+  if (/sunscreen|sun screen|spf|sunblock/.test(text)) return [
+    "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85",
+  ];
+  if (/perfume|fragrance|body mist|cologne|scent/.test(text)) return imageSets.fragrance;
+  if (/soap|black soap|bar soap/.test(text)) return [
+    "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=1000&q=85",
+  ];
+  if (/lotion|body butter|shea butter|body cream/.test(text)) return imageSets.body;
+  if (/shampoo|conditioner|hair|wig|edge control|hair oil/.test(text)) return imageSets.hair;
+  if (/lipstick|foundation|powder|mascara|eyeliner|concealer|makeup/.test(text)) return imageSets.makeup;
+  return imageSets[group] || imageSets.skincare;
+}
 function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 }
@@ -65,7 +81,7 @@ async function main() {
     });
     const slug = slugify(row.name) || `product-${index + 1}`;
     const sku = `ZC-${slug.toUpperCase().slice(0, 35)}-${index + 1}`;
-    const urls = imageSets[category.group];
+    const urls = imagesFor(row.name, category.group);
     const oldImage = legacyImage(row.image);
     const images = [...(oldImage ? [oldImage] : []), ...urls].slice(0, 3);
     await prisma.product.upsert({
