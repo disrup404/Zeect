@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AddToCart } from "@/components/add-to-cart";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -38,8 +39,8 @@ export default async function ProductPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[#faf8f5] text-[#25211f]">
       <header className="flex h-20 items-center justify-between border-b border-[#e9e2dc] px-6 md:px-16">
-        <a className="font-serif text-2xl" href="/">zee<span className="text-[#b76e79]">city</span>.</a>
-        <a className="text-xs uppercase tracking-[.16em]" href="/#shop">Back to shop ↗</a>
+        <Link className="font-serif text-2xl" href="/">zee<span className="text-[#b76e79]">city</span>.</Link>
+        <Link className="text-xs uppercase tracking-[.16em]" href="/#shop">Back to shop ↗</Link>
       </header>
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-12 md:grid-cols-2 md:px-10 md:py-20">
         <div className="aspect-[4/5] overflow-hidden bg-[#eee8e2]">
