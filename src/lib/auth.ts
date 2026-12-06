@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 const cookieName = "zeecity_session";
 const secret = process.env.AUTH_SECRET;
-if (!secret && process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is required in production");
+if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32)) throw new Error("AUTH_SECRET must be at least 32 characters in production");
 const key = new TextEncoder().encode(secret || "local-development-only-change-this-secret");
 
 export type SessionUser = { id: string; email: string; name: string; role: "CUSTOMER" | "ADMIN" };
