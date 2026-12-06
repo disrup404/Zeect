@@ -34,7 +34,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
         await tx.inventoryMovement.create({ data: { productId: id, type: "ADJUSTMENT", quantity: parsed.data.stockQuantity - before.stockQuantity, note: "Admin stock adjustment" } });
       }
       return updated;
-    });
+    }, { isolationLevel: "Serializable" });
     return NextResponse.json({ product });
   } catch (error) { if (error instanceof Error && error.message === "STOCK_BELOW_RESERVED") return NextResponse.json({ error: "Stock cannot be set below the quantity currently reserved for checkout." }, { status: 409 }); return NextResponse.json({ error: "Product not found or update conflict." }, { status: 404 }); }
 }
