@@ -9,6 +9,14 @@ A full redevelopment of the Zeecity Cosmetics storefront and commerce platform.
 - Product catalogue with multiple product image URLs
 - Vercel-compatible deployment
 
+## Database hosting recommendation
+
+Use managed PostgreSQL on Neon for this project. The application already uses PostgreSQL through Prisma, so Neon works without changing the data model. Neon scales compute to zero while idle rather than pausing an inactive free project, and offers pooled connection strings for serverless deployments. Free-tier quotas still apply, so monitor compute and storage and move to a paid usage tier when real store traffic requires it.
+
+Create separate Neon projects or isolated branches for Preview and Production. Never point Preview deployments at the live customer database. Use Neon's pooled connection string for the Vercel runtime as `DATABASE_URL`; keep a direct (non-pooled) connection string as `DIRECT_URL` for schema migrations. Add `directUrl = env("DIRECT_URL")` to the Prisma datasource when wiring up the Neon credentials. Back up the production database regularly and test a restore before launch.
+
+In Vercel, add database credentials separately under Settings → Environment Variables for Preview and Production. Add the Paystack test credentials only to Preview and live credentials only to Production. A variable change applies to new deployments, so redeploy after changing it.
+
 ## Development setup
 1. Install Node.js 20.9 or newer.
 2. Copy `.env.example` to `.env` and provide a PostgreSQL connection string.
@@ -30,6 +38,10 @@ Configure `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `CRON_SECRET`, `ADMIN_EMAIL`
 
 The checkout is initialized on the server using the order total from PostgreSQL. The browser is redirected to Paystack's hosted checkout. The callback and webhook both verify the transaction with Paystack; amount, currency, reference and status must match before stock is decremented. Webhook processing is idempotent. The timestamped `Paystack-Signature` header is validated with the webhook signing secret; the legacy `x-paystack-signature` header remains supported during transition.
 
+## Catalogue reconstruction
+
+See [CATALOGUE-REBUILD.md](./CATALOGUE-REBUILD.md) for the safe rebuild plan and product information required before publishing. GitHub contains some image uploads, but not the old MySQL product rows. Do not treat the new catalogue as a recovered copy of the old one.
+
 ## Legacy product import
 The old PHP project reads products from its MySQL `products` table at runtime. Those rows are not stored in the Git repository, so they cannot be imported from GitHub alone. Export only the product catalogue (not users, password hashes, orders or payment data) as JSON with these fields:
 `name`, `category`, `description`, `price`, and optionally `image`.
@@ -42,6 +54,12 @@ Save the array as `legacy-products.json` in the project root, then run `npm run 
 - Do not decrement stock from a browser redirect. Reserve/decrement stock transactionally after verified payment, with duplicate-event protection.
 - Admin accounts are provisioned securely; there is no public admin registration.
 - Customer and admin routes enforce authorization on the server.
+
+## Authentication and account security
+
+The current implementation stores customer records in PostgreSQL, hashes passwords with bcrypt, and issues a signed seven-day session in an HttpOnly, Secure-in-production, SameSite=Lax cookie. The server re-checks the account and role in PostgreSQL on authenticated requests. Public registration creates customer accounts only; administrators are provisioned separately using the admin seed script.
+
+Before launch, complete rate limiting for login/registration, email verification, password reset, session revocation/logout-all-devices, and security testing. Do not migrate old passwords or customer accounts. Customers can create new accounts on the rebuilt store.
 
 ## Data policy
 This is a clean redevelopment. No customer accounts, passwords, order history, payment records, or other personal data from the legacy PHP application will be migrated. Product catalogue data only will be imported.
