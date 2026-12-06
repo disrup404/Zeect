@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
         return { productId: p.id, productName: p.name, productSku: p.sku, unitPriceKobo: p.priceKobo, quantity, lineTotalKobo: p.priceKobo * quantity };
       });
       const subtotalKobo = orderItems.reduce((sum, item) => sum + item.lineTotalKobo, 0);
-      if (!Number.isSafeInteger(subtotalKobo) || subtotalKobo < 10000) throw new Error("MINIMUM_AMOUNT");
+      const shippingFeeKobo = Number(process.env.SHIPPING_FEE_KOBO || 0);
+      if (!Number.isSafeInteger(shippingFeeKobo) || shippingFeeKobo < 0) throw new Error("INVALID_SHIPPING_CONFIGURATION");
+      const totalKobo = subtotalKobo + shippingFeeKobo;
+      if (!Number.isSafeInteger(totalKobo) || totalKobo < 10000) throw new Error("MINIMUM_AMOUNT");
       for (const item of orderItems) {
         const updated = await tx.product.updateMany({
           where: { id: item.productId!, stockQuantity: { gte: item.quantity }, reservedQuantity: { lte: products.find(p => p.id === item.productId)!.stockQuantity - item.quantity } },
@@ -59,7 +62,7 @@ export async function POST(request: NextRequest) {
           userId: session?.id,
           customerName, customerEmail, customerPhone,
           shippingAddress: address,
-          subtotalKobo, totalKobo: subtotalKobo, currency: "NGN",
+          subtotalKobo, shippingFeeKobo, totalKobo, currency: "NGN",
           reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
           items: { create: orderItems },
           payment: { create: { reference: randomUUID().replaceAll("-", ""), amountKobo: subtotalKobo, currency: "NGN" } },
