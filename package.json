@@ -14,7 +14,8 @@
     "db:studio": "prisma studio",
     "db:seed-admin": "tsx prisma/seed-admin.ts",
     "db:seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts"
+    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
+    "db:import-legacy": "tsx prisma/import-legacy-products.ts"
   },
   "dependencies": {
     "next": "^15.2.4",
