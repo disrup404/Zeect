@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "node scripts/prepare-product-images.mjs && prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "db:generate": "prisma generate",
@@ -16,7 +16,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-catalogue": "tsx prisma/seed-catalogue.ts",
     "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
-    "db:import-legacy": "tsx prisma/import-legacy-products.ts"
+    "db:import-legacy": "tsx prisma/import-legacy-products.ts",
+    "db:seed-uploaded-images": "tsx prisma/seed-uploaded-images.ts"
   },
   "dependencies": {
     "next": "^15.2.4",
