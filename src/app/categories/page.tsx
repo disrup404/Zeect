@@ -6,7 +6,7 @@ const cats = [
   ["Hair care", "hair-care", "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=1000&q=85"],
   ["Fragrance", "fragrance", "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"],
   ["Makeup", "makeup", "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1000&q=85"],
-  ["Kids & baby care", "kids-baby-care", "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1000&q=85"],
+  ["Kids & baby care", "kids-baby-care", "https://images.ctfassets.net/j62l7jj24jl8/QbOEyyrwSPWDtFgibqBXx/3722bb254f061078a759e1450add98de/JNS_US_US_381372026622_120266200_794809_Baby_Mineral_Sunscreen_Lotion_SPF30_3oz_PR_00000_copy.webp?fm=jpg&q=80&w=1920"],
 ];
 
 export default function CategoriesPage() {
