@@ -58,8 +58,8 @@ jobs:
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
           DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-      - name: Seed reconstructed product drafts
-        run: npm run db:seed-catalogue
+      - name: Seed products from supplied Zeecity images
+        run: npm run db:seed-uploaded-images
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
           DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
