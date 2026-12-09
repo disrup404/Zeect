@@ -14,6 +14,7 @@
     "db:studio": "prisma studio",
     "db:seed-admin": "tsx prisma/seed-admin.ts",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed-catalogue": "tsx prisma/seed-catalogue.ts",
     "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
     "db:import-legacy": "tsx prisma/import-legacy-products.ts"
   },
@@ -29,7 +30,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
-    "@types/react": "^19.0.10",
+    "@types/react": "^19.0.4",
     "@types/react-dom": "^19.0.4",
     "typescript": "^5.8.2",
     "tailwindcss": "^4.0.14",
