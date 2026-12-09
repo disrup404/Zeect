@@ -50,3 +50,18 @@ body{color:#1a1216;background:#fff}
 .price-pending{font-size:20px;color:#1a1216!important}
 .availability-note{padding:18px;margin:25px 0;font-size:13px;line-height:1.7}
 @media(max-width:800px){.collection-hero,.product-detail{grid-template-columns:1fr}.collection-hero>div{padding:30px}.collection-hero img{height:260px}.product-detail{padding:40px 6vw;gap:30px}.product-detail-image{min-height:360px}}
+
+/* Search results and shared floating navigation control */
+.search-form{display:flex;gap:10px;max-width:760px;margin:0 auto 42px}
+.search-input{flex:1;min-width:0;padding:17px 18px;border:1px solid #f3c2d8;background:#fff;color:#1a1216;font:inherit;outline:none}
+.search-input:focus{border-color:#cc246c;box-shadow:0 0 0 3px rgba(204,36,108,.1)}
+.search-button{padding:0 28px;border:1px solid #cc246c;background:#cc246c;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.search-results{max-width:1400px;margin:0 auto}
+.search-results-note{margin:0 0 25px;color:#7a0a3f;font-size:13px}
+.search-empty{padding:25px 0 20px}
+.search-empty h2{font:600 clamp(25px,3vw,36px) 'Playfair Display',serif;margin:0 0 10px}
+.search-empty p{color:#7a0a3f;font-size:14px;line-height:1.8;margin:0}
+.search-results .category-pills{margin:15px 0 35px}
+.scroll-to-top{position:fixed;right:22px;bottom:24px;z-index:80;width:48px;height:48px;border:0;border-radius:50%;background:#cc246c;color:#fff;font-size:28px;line-height:1;box-shadow:0 8px 24px rgba(26,18,22,.24);display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
+.scroll-to-top:hover{background:#7a0a3f;transform:translateY(-3px)}
+@media(max-width:800px){.search-form{gap:7px}.search-input{padding:14px 12px}.search-button{padding:0 18px}.scroll-to-top{right:16px;bottom:18px;width:44px;height:44px}}
