@@ -5,8 +5,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    // Keep empty departments visible. A category should not disappear merely
+    // because its products are still drafts or the department is being stocked.
     const categories = await prisma.category.findMany({
-      where: { isActive: true, products: { some: { isActive: true, isPublished: true } } },
+      where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, slug: true, description: true, imageUrl: true },
     });
