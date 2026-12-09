@@ -10,9 +10,9 @@ const categories = [
 ];
 
 const entries = [
-  ["irene.jpg", "Irene's Lat Injection Plus Super Whitening Body Lotion", "body-care"],
+  ["irene.jpg", "Irene's Lat Injection Plus 7 Days Super Whitening Body Lotion", "body-care"],
   ["bioaqua vitamin c lotion.jpg", "Bioaqua Vitamin C Lotion", "body-care"],
-  ["cream (I don't know the brand).jpg", "Family Care Petroleum Jelly (brand name to confirm)", "body-care"],
+  ["cream (I don't know the brand).jpg", "Family Care Petroleum Jelly", "body-care"],
   ["turmeric super whitening oil.jpg", "Turmeric Super Whitening Oil", "body-care"],
   ["dove body love.jpeg", "Dove Body Love", "body-care"],
   ["dove body cream.jpeg", "Dove Body Wash", "body-care"],
@@ -28,18 +28,18 @@ const entries = [
   ["Skin Bleach plus Vitamin C and Turmeric Body Lotion.jpeg", "Skin Bleach Plus Vitamin C and Turmeric Body Lotion", "body-care"],
   ["Majesty 5D Asian Lightening Oil AND Molato Soap Set.jpg", "Majesty 5D Asian Lightening Oil and Molato Soap Set", "body-care"],
   ["FACEFACTS Ceramide Blemish Clarifying.jpg", "Face Facts Ceramide Blemish Clarifying", "skincare"],
-  ["alpha arbutin 3.jpeg", "Alpha Arbutin 3", "skincare"],
+  ["alpha arbutin 3.jpeg", "Alpha 3 Arbutin Collagen Soap", "skincare"],
   ["slime luxe.jpeg", "Slime Luxe", "skincare"],
   ["whitening soap combo.jpg", "Whitening Soap Combo", "body-care"],
   ["cotton pads.jpg", "Cotton Pads", "skincare"],
   ["passion petroleum jelly.jpg", "Passion Petroleum Jelly", "body-care"],
   ["blemish patches.jpg", "Blemish Patches", "skincare"],
-  ["Revox.jpeg", "Revox", "skincare"],
+  ["Revox.jpeg", "Revox B77 JUST Glycolic Acid 7% Toner", "skincare"],
   ["carrot magic exclusive face cream.jpg", "Carrot Magic Exclusive Face Cream", "skincare"],
-  ["Panoxyl.jpg", "PanOxyl", "skincare"],
-  ["OLAY-COMBO.jpeg", "Olay Combo", "body-care"],
+  ["Panoxyl.jpg", "PanOxyl Acne Creamy Wash 4%", "skincare"],
+  ["OLAY-COMBO.jpeg", "Olay Vitamin C Body Wash and Lotion Set", "body-care"],
   ["Disaar Anti-Acne facial Cream.jpeg", "Disaar Anti-Acne Facial Cream", "skincare"],
-  ["Nevea Super water gel.jpeg", "Nivea Super Water Gel", "skincare"],
+  ["Nevea Super water gel.jpeg", "Nivea UV Super Water Gel SPF 50", "skincare"],
 ] as const;
 
 function slugify(value: string) {
