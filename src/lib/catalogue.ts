@@ -1,4 +1,10 @@
-export const categories=[{name:"Face Cream",slug:"face-cream",description:"Facial creams and face-care essentials.",image:"/products/Panoxyl.jpg"},{name:"Kids Cream",slug:"kids-cream",description:"Children's creams and gentle care. Verified products will be added when supplied.",image:""},{name:"Body Lotion",slug:"body-lotion",description:"Body lotions, oils, washes and daily body care.",image:""},{name:"Soap",slug:"soap",description:"Bath and cleansing soaps.",image:"/products/alpha%20arbutin%203.jpeg"},{name:"Hair Care",slug:"hair-care",description:"Hair-care products. Verified products will be added when supplied.",image:"/products/irene.jpg"}] as const;
+export const categories=[
+{name:"Face Cream",slug:"face-cream",description:"Facial creams and face-care essentials.",image:"/products/Panoxyl.jpg"},
+{name:"Kids Cream",slug:"kids-cream",description:"Gentle everyday moisturising care for babies and children.",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/79/5081024/1.jpg?6859="},
+{name:"Body Lotion",slug:"body-lotion",description:"Body lotions, oils, washes and daily body care.",image:"/products/turmeric_super_whitening_oil_upscaled.jpg"},
+{name:"Soap",slug:"soap",description:"Bath and cleansing soaps.",image:"/products/alpha%20arbutin%203.jpeg"},
+{name:"Hair Care",slug:"hair-care",description:"Shampoos and everyday hair-care essentials.",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/75/6766914/1.jpg?3407="}
+] as const;
 export const products=[
 ["Irene's Lat Injection Plus 7 Days Super Whitening Body Lotion","irene","body-lotion","irene.jpg"],
 ["Bioaqua Vitamin C Lotion","bioaqua-vitamin-c-lotion","body-lotion","bioaqua vitamin c lotion.jpg"],
@@ -31,6 +37,11 @@ export const products=[
 ["Disaar Anti-Acne Facial Cream","disaar-anti-acne-cream","face-cream","Disaar Anti-Acne facial Cream.jpeg"],
 ["Nivea UV Super Water Gel SPF 50","nivea-uv-super-water-gel","face-cream","Nevea Super water gel.jpeg"]
 ].map(([name,slug,category,file])=>({name,slug,category,image:"/products/"+encodeURIComponent(file)}));
-export const productsFor=(slug:string)=>products.filter(p=>p.category===slug);
-export const productBySlug=(slug:string)=>products.find(p=>p.slug===slug);
+export const additionalProducts=[
+{name:"TRESemmé Rich Moisture Shampoo 500ml",slug:"tresemme-rich-moisture-shampoo-500ml",category:"hair-care",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/75/6766914/1.jpg?3407=",referenceUrl:"https://www.jumia.com.ng/tresemme-rich-moisture-shampoo-500ml-419667657.html"},
+{name:"Baby Secret Milk Amino Acid Baby Body Lotion 400ml",slug:"baby-secret-milk-amino-acid-baby-body-lotion-400ml",category:"kids-cream",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/79/5081024/1.jpg?6859=",referenceUrl:"https://www.jumia.com.ng/baby-secret-milk-amino-acid-baby-body-lotion-400ml-420180597.html"}
+];
+export const allProducts=[...products,...additionalProducts];
+export const productsFor=(slug:string)=>allProducts.filter(p=>p.category===slug);
+export const productBySlug=(slug:string)=>allProducts.find(p=>p.slug===slug);
 export const categoryBySlug=(slug:string)=>categories.find(c=>c.slug===slug);
