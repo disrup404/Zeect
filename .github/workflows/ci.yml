@@ -42,20 +42,27 @@ jobs:
         run: npx prisma validate
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Generate Prisma client
         run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Apply production migrations to test PostgreSQL
         run: npm run db:deploy
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Seed initial catalogue categories
         run: npm run db:seed
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Seed reconstructed product drafts
         run: npm run db:seed-catalogue
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Type-check
         run: npx tsc --noEmit
       - name: Lint
@@ -64,5 +71,6 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
+          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
           AUTH_SECRET: ci-only-secret-that-is-long-enough-for-tests
           APP_URL: https://example.invalid
