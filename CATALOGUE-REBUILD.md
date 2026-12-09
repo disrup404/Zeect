@@ -35,6 +35,12 @@ The seeder creates these as unpublished drafts with zero price and zero stock. T
 
 Some screenshot labels were too unclear to identify confidently, including several whitening creams/lotions and assorted jars. Those have not been guessed into the catalogue.
 
+## Newly supplied Zeecity image batch
+
+The new `Zeecity image.zip` contains 30 individual, product-named image files. The build extracts them into `public/products/` automatically, and the `db:seed-uploaded-images` seeder creates matching unpublished catalogue drafts with local image paths. Product names follow the supplied filenames; the seeder deliberately does not infer sizes, ingredients, selling prices, stock, or product claims. One filename explicitly says the brand is unknown, and that uncertainty is preserved in the draft name. The image files are used on the home/category discovery sections and as the corresponding draft product images.
+
+Run `npm run db:seed-uploaded-images` after the database is configured. Existing product prices and stock are not overwritten by this image seeder. New drafts start with zero price and stock and remain unpublished until reviewed.
+
 ## Product record required before publishing
 For every sellable item, confirm:
 - Exact product name and brand as printed on the packaging.
@@ -49,7 +55,7 @@ Do not publish generic editorial beauty imagery as if it were a photograph of a 
 ## Safe import procedure
 1. Ensure the new PostgreSQL database is configured.
 2. Run `npm run db:seed` to create/update the store categories.
-3. Run `npm run db:seed-catalogue` to create/update the first reconstructed batch of unpublished product drafts and their image references.
+3. Run `npm run db:seed-uploaded-images` to create/update unpublished drafts using the 30 newly supplied local product images.
 4. Open Admin → Products, enter the confirmed selling price and physical stock for each product, save, and publish only after checking the product image and variant.
 5. If an old backup becomes available, export only the legacy `products` table. Do not export users, password hashes, orders, payment records or other personal data.
 6. Convert the product export to `legacy-products.json` using the field names documented in README, then run `npm run db:import-legacy`.

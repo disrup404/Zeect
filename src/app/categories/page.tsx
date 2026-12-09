@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const cats = [
-  ["Skincare", "skincare", "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=1000&q=85"],
-  ["Body care", "body-care", "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85"],
+  ["Skincare", "skincare", "/products/Panoxyl.jpg"],
+  ["Body care", "body-care", "/products/dove body cream.jpeg"],
   ["Hair care", "hair-care", "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=1000&q=85"],
   ["Fragrance", "fragrance", "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85"],
   ["Makeup", "makeup", "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1000&q=85"],
