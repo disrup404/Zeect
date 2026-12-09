@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/prepare-product-images.mjs && prisma generate && node scripts/seed-products-if-configured.mjs && next build",
+    "build": "node scripts/prepare-product-images.mjs && node scripts/prisma-generate.mjs && node scripts/seed-products-if-configured.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "db:generate": "prisma generate",
