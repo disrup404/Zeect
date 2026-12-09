@@ -17,7 +17,7 @@ export default async function SearchPage({searchParams}:Props){
  const {q=""}=await searchParams;
  const term=q.trim().slice(0,100);
  const normalized=normalize(term);
- const words=normalized.split(/\\s+/).filter(Boolean);
+ const words=normalized.split(/\s+/).filter(Boolean);
  const matches=term?allProducts.filter(product=>{
   const name=normalize(product.name);
   return name.includes(normalized)||words.some(word=>word.length>2&&name.includes(word));
