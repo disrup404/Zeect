@@ -7,17 +7,15 @@ const prisma = new PrismaClient();
 const categories = [
   { name: "Skincare", slug: "skincare", description: "Facial care, treatment and everyday skincare essentials.", sortOrder: 1, imageUrl: "/products/Panoxyl.jpg" },
   { name: "Body care", slug: "body-care", description: "Body lotions, creams, oils, washes and daily care.", sortOrder: 2, imageUrl: "/products/dove body cream.jpeg" },
-  { name: "Fragrance", slug: "fragrance", description: "Personal fragrance and finishing touches.", sortOrder: 4, imageUrl: "/products/irene.jpg" },
-  { name: "Makeup & beauty", slug: "makeup", description: "Beauty products and finishing essentials.", sortOrder: 5, imageUrl: "/products/alpha skin care.jpeg" },
 ];
 
 const entries = [
-  ["irene.jpg", "Irene", "fragrance"],
+  ["irene.jpg", "Irene's Lat Injection Plus Super Whitening Body Lotion", "body-care"],
   ["bioaqua vitamin c lotion.jpg", "Bioaqua Vitamin C Lotion", "body-care"],
-  ["cream (I don't know the brand).jpg", "Cream (brand not identified)", "body-care"],
+  ["cream (I don't know the brand).jpg", "Family Care Petroleum Jelly (brand name to confirm)", "body-care"],
   ["turmeric super whitening oil.jpg", "Turmeric Super Whitening Oil", "body-care"],
   ["dove body love.jpeg", "Dove Body Love", "body-care"],
-  ["dove body cream.jpeg", "Dove Body Cream", "body-care"],
+  ["dove body cream.jpeg", "Dove Body Wash", "body-care"],
   ["easy glow lightening body milk.jpg", "Easy Glow Lightening Body Milk", "body-care"],
   ["Easy glow super 3x.jpg", "Easy Glow Super 3X", "body-care"],
   ["easy glow gold lotion.jpg", "Easy Glow Gold Lotion", "body-care"],
