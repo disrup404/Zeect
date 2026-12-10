@@ -14,7 +14,7 @@ export async function fulfillVerifiedPayment(data:VerifiedPayment){
   if(order.reservationExpiresAt&&new Date(order.reservationExpiresAt).getTime()<Date.now())throw new Error("RESERVATION_EXPIRED");
   const items=Array.isArray(order.items)?order.items:[];const productRefs=items.filter((i:any)=>i.productId).map((i:any)=>db().collection("products").doc(i.productId));
   const productSnaps=[];for(const ref of productRefs)productSnaps.push(await tx.get(ref));
-  const productById=new Map(productSnaps.map(s=>[s.id,s]));
+  const productById=new Map(productSnaps.map(s=>[s.id,s] as const));
   for(const item of items){if(!item.productId)continue;const p=productById.get(item.productId);if(!p?.exists)throw new Error("INSUFFICIENT_STOCK_AT_PAYMENT");const v=p.data()!;if(!v.isActive||Number(v.stockQuantity||0)<item.quantity||Number(v.reservedQuantity||0)<item.quantity)throw new Error("INSUFFICIENT_STOCK_AT_PAYMENT");}
   tx.update(paymentRef,{status:"SUCCESS",providerTransactionId:String(data.id),paidAt:data.paid_at||new Date().toISOString(),rawVerification:{status:data.status,reference:data.reference,amount:data.amount,currency:data.currency,id:data.id}});
   for(const item of items){if(!item.productId)continue;const ref=db().collection("products").doc(item.productId);const p=productById.get(item.productId)!;tx.update(ref,{stockQuantity:Number(p.data()!.stockQuantity)-item.quantity,reservedQuantity:Number(p.data()!.reservedQuantity||0)-item.quantity,updatedAt:new Date().toISOString()});tx.set(db().collection("inventoryMovements").doc(),{productId:item.productId,type:"SALE",quantity:-item.quantity,note:"Order "+order.orderNumber,referenceId:orderSnap.id,createdAt:new Date().toISOString()});}
