@@ -7,3 +7,5 @@ out
 .vercel
 *.log
 .DS_Store
+# Firebase project selection is local; commit only .firebaserc.example
+.firebaserc
