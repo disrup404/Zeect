@@ -20,11 +20,20 @@ The application is still Prisma/PostgreSQL-backed. The following files were insp
 - `src/app/api/cron/expire-orders/route.ts`: releases expired inventory reservations.
 - `src/lib/fulfill-payment.ts`: idempotent payment fulfillment in a serializable SQL transaction.
 - `src/lib/paystack.ts`: server-side Paystack verification and webhook signature validation.
-- `src/lib/catalogue.ts`: current static storefront catalogue fallback.
+- `src/lib/catalogue.ts`: current static storefront catalogue.
+- `src/app/page.tsx`, `src/app/shop/page.tsx`, `src/app/category/[slug]/page.tsx` and `src/app/products/[slug]/page.tsx`: storefront pages currently import the static catalogue directly.
+- `src/app/account/page.tsx`: current account UI calls the PostgreSQL-backed login/register API.
+- `src/app/admin/products/page.tsx`, `src/app/admin/orders/page.tsx`, and `src/app/account/orders/page.tsx`: existing admin/customer screens consume the SQL-backed APIs.
 - `prisma/schema.prisma`: relational models for users, addresses, categories, products, images, inventory movements, orders, payments, coupons, redemptions, reviews and store settings.
 - `prisma/seed.ts` and `prisma/seed-catalogue.ts`: current SQL seed scripts.
 
 The Firebase SDK and Admin SDK foundation exists, but none of these live application flows has been switched to Firestore yet.
+
+## Important storefront finding
+
+The visible homepage, shop, category and product detail pages currently read `src/lib/catalogue.ts` directly. They do not consume the database-backed public catalogue APIs. Meanwhile, the admin product manager writes to PostgreSQL. Migrating only the API routes would therefore not make Firestore the storefront's source of truth.
+
+The migration must deliberately connect the storefront to the same Firestore catalogue used by the admin manager, while preserving the current visual design and the five canonical departments. Product pricing and checkout must remain disabled for catalogue items until Zeecity confirms actual selling prices and stock.
 
 ## Migration decisions
 
@@ -51,16 +60,16 @@ The Firebase SDK and Admin SDK foundation exists, but none of these live applica
 
 Use deterministic IDs for categories and payment references. Preserve order item and shipping snapshots so later product/customer edits do not rewrite old receipts.
 
-## Blocking implementation work
+## Implementation sequence
 
-- Connect Firebase Authentication to the existing account UI, including registration, login, logout, session-cookie exchange, email verification and password reset.
-- Replace every Prisma-backed API and server query with Firestore repositories.
-- Rebuild the SQL serializable transaction logic for Firestore transactions, including stock checks and idempotent fulfillment.
-- Convert seed scripts into safe Firestore catalogue seeding, retaining unpublished/zero-stock behavior until actual prices and stock are confirmed.
-- Remove Prisma schema, generated client, scripts and PostgreSQL environment requirements only after no runtime or build-time references remain.
-- Add Firestore emulator tests for authorization, inventory races, payment retries and reservation expiry.
-- Run type-check, lint, production build and Paystack test-mode end-to-end tests before merge.
+1. Establish the Firestore data contracts and server-side repositories, plus test/emulator setup.
+2. Move the catalogue as one vertical slice: canonical category seeding, product/category repository, public server-rendered storefront reads, admin product CRUD and inventory movements.
+3. Move Firebase Authentication and server session handling. Registration must send a verification email; unverified users cannot establish an application session. Admin role is granted only through trusted server provisioning.
+4. Move checkout, payments, orders and inventory as one atomic commerce slice. Keep Paystack verification server-side and make callbacks/webhooks idempotent.
+5. Move remaining customer/admin reads, coupons, reviews and settings.
+6. Remove Prisma/PostgreSQL only after repository-wide search confirms there are no runtime, seed, build or deployment references.
+7. Run Firestore emulator tests for authorization, inventory races, payment retries and reservation expiry; then run type-check, lint, production build and Paystack test-mode end-to-end tests.
 
 ## Current status
 
-Audit only. No application runtime has been redirected to Firestore in this commit. Do not merge this branch or change the production host yet.
+Audit and migration branch created. No application runtime has been redirected to Firestore in this commit. Do not merge this branch or change the production host yet.
