@@ -1,46 +1,30 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-
-const productSchema = z.object({
-  categoryId: z.string().min(1),
-  name: z.string().trim().min(2).max(140),
-  slug: z.string().trim().min(2).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  sku: z.string().trim().min(2).max(80),
-  shortDescription: z.string().max(300).optional(),
-  description: z.string().max(10000).optional(),
-  priceKobo: z.number().int().positive(),
-  compareAtPriceKobo: z.number().int().positive().nullable().optional(),
-  stockQuantity: z.number().int().min(0),
-  isActive: z.boolean().default(true),
-  isPublished: z.boolean().default(false),
-  isFeatured: z.boolean().default(false),
-  images: z.array(z.object({ url: z.string().url(), alt: z.string().max(200).optional() })).max(10).default([]),
-});
-
-export async function GET() {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const [products, categories] = await Promise.all([
-    prisma.product.findMany({ orderBy: { updatedAt: "desc" }, include: { category: true, images: { orderBy: { sortOrder: "asc" } } } }),
-    prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-  ]);
-  return NextResponse.json({ products, categories });
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import {requireAdmin} from "@/lib/auth";
+import {db} from "@/lib/firebase/store";
+const defaults=[["face-cream","Face Cream"],["kids-cream","Kids Cream"],["body-lotion","Body Lotion"],["soap","Soap"],["hair-care","Hair Care"]];
+const productSchema=z.object({categoryId:z.string().min(1),name:z.string().trim().min(2).max(140),slug:z.string().trim().min(2).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),sku:z.string().trim().min(2).max(80),shortDescription:z.string().max(300).optional(),description:z.string().max(10000).optional(),priceKobo:z.number().int().positive(),compareAtPriceKobo:z.number().int().positive().nullable().optional(),stockQuantity:z.number().int().min(0),isActive:z.boolean().default(true),isPublished:z.boolean().default(false),isFeatured:z.boolean().default(false),images:z.array(z.object({url:z.string().url(),alt:z.string().max(200).optional()})).max(10).default([])});
+export async function GET(){
+ if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
+ const categoryRef=db().collection("categories");let cs=await categoryRef.get();
+ if(cs.empty){const batch=db().batch();for(let i=0;i<defaults.length;i++){const [slug,name]=defaults[i];batch.set(categoryRef.doc(slug),{name,slug,description:"",imageUrl:"",isActive:true,sortOrder:i,createdAt:new Date().toISOString()});}await batch.commit();cs=await categoryRef.get();}
+ const [ps]=await Promise.all([db().collection("products").get()]);
+ const categories=cs.docs.map(d=>({id:d.id,...d.data()})).filter((c:any)=>c.isActive).sort((a:any,b:any)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
+ const categoryMap=new Map(categories.map((c:any)=>[c.id,c]));
+ const products=ps.docs.map(d=>{const p:any={id:d.id,...d.data()};return {...p,category:categoryMap.get(p.categoryId)||{name:p.categoryName||"Uncategorised"},reservedQuantity:Number(p.reservedQuantity||0)}}).sort((a:any,b:any)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+ return NextResponse.json({products,categories});
 }
-
-export async function POST(request: NextRequest) {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const parsed = productSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid product data.", details: parsed.error.flatten() }, { status: 400 });
-  const { images, ...data } = parsed.data;
-  try {
-    const product = await prisma.product.create({
-      data: { ...data, images: { create: images.map((image, sortOrder) => ({ ...image, sortOrder })) } },
-      include: { images: true, category: true },
-    });
-    if (data.stockQuantity > 0) await prisma.inventoryMovement.create({ data: { productId: product.id, type: "RESTOCK", quantity: data.stockQuantity, note: "Initial stock" } });
-    return NextResponse.json({ product }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Could not create product. Check SKU, slug and category." }, { status: 409 });
-  }
+export async function POST(request:NextRequest){
+ if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
+ const parsed=productSchema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid product data.",details:parsed.error.flatten()},{status:400});
+ const {images,...data}=parsed.data;
+ try{
+  const category=await db().collection("categories").doc(data.categoryId).get();if(!category.exists)return NextResponse.json({error:"Choose a valid category."},{status:400});
+  const dup=await db().collection("products").where("slug","==",data.slug).limit(1).get();if(!dup.empty)return NextResponse.json({error:"A product with this URL slug already exists."},{status:409});
+  const skuDup=await db().collection("products").where("sku","==",data.sku).limit(1).get();if(!skuDup.empty)return NextResponse.json({error:"A product with this SKU already exists."},{status:409});
+  const ref=db().collection("products").doc();const categoryData=category.data()!;
+  const product={...data,images,categoryName:categoryData.name,categorySlug:categoryData.slug,reservedQuantity:0,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const batch=db().batch();batch.set(ref,product);if(data.stockQuantity>0)batch.set(db().collection("inventoryMovements").doc(),{productId:ref.id,type:"RESTOCK",quantity:data.stockQuantity,note:"Initial stock",createdAt:new Date().toISOString()});await batch.commit();
+  return NextResponse.json({product:{id:ref.id,...product,category:{name:categoryData.name,slug:categoryData.slug}}},{status:201});
+ }catch{return NextResponse.json({error:"Could not create product."},{status:500});}
 }

@@ -1,16 +1,11 @@
-import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-
-export async function GET() {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const [products, orders, customers, revenue, recentOrders, lowStock] = await Promise.all([
-    prisma.product.count(),
-    prisma.order.count(),
-    prisma.user.count({ where: { role: "CUSTOMER" } }),
-    prisma.order.aggregate({ where: { paymentStatus: "SUCCESS" }, _sum: { totalKobo: true } }),
-    prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, orderNumber: true, customerName: true, totalKobo: true, status: true, paymentStatus: true, createdAt: true } }),
-    prisma.product.findMany({ where: { isPublished: true, stockQuantity: { lte: 5 } }, take: 10, select: { id: true, name: true, sku: true, stockQuantity: true } }),
-  ]);
-  return NextResponse.json({ metrics: { products, orders, customers, revenueKobo: revenue._sum.totalKobo ?? 0 }, recentOrders, lowStock });
+import {NextResponse} from "next/server";
+import {requireAdmin} from "@/lib/auth";
+import {db} from "@/lib/firebase/store";
+export async function GET(){
+ if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
+ const [p,o,u]=await Promise.all([db().collection("products").get(),db().collection("orders").get(),db().collection("users").get()]);
+ const orders=o.docs.map(d=>({id:d.id,...d.data()}));const paid=orders.filter((x:any)=>x.paymentStatus==="SUCCESS");
+ const recentOrders=orders.sort((a:any,b:any)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,8);
+ const lowStock=p.docs.map(d=>({id:d.id,...d.data()})).filter((x:any)=>x.isPublished&&Number(x.stockQuantity||0)<=5).slice(0,10);
+ return NextResponse.json({metrics:{products:p.size,orders:o.size,customers:u.docs.filter(d=>d.data().role!=="ADMIN").length,revenueKobo:paid.reduce((s:number,x:any)=>s+Number(x.totalKobo||0),0)},recentOrders,lowStock});
 }

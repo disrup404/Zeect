@@ -1,21 +1,13 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-
-export const dynamic = "force-dynamic";
-
-export async function GET() {
-  try {
-    // Keep empty departments visible. A category should not disappear merely
-    // because its products are still drafts or the department is being stocked.
-    const categories = await prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, slug: true, description: true, imageUrl: true },
-    });
-    return NextResponse.json({ data: categories }, {
-      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" },
-    });
-  } catch {
-    return NextResponse.json({ error: "Categories are temporarily unavailable." }, { status: 503 });
-  }
+import { db } from "@/lib/firebase/store";
+const defaults=[["face-cream","Face Cream"],["kids-cream","Kids Cream"],["body-lotion","Body Lotion"],["soap","Soap"],["hair-care","Hair Care"]];
+export const dynamic="force-dynamic";
+export async function GET(){
+ try{
+  const ref=db().collection("categories");const snap=await ref.get();
+  if(snap.empty){const batch=db().batch();for(let i=0;i<defaults.length;i++){const [slug,name]=defaults[i];batch.set(ref.doc(slug),{name,slug,description:"",imageUrl:"",isActive:true,sortOrder:i,createdAt:new Date().toISOString()});}await batch.commit();}
+  const result=await ref.where("isActive","==",true).get();
+  const data=result.docs.map(d=>({id:d.id,...d.data()})).sort((a:any,b:any)=>Number(a.sortOrder||0)-Number(b.sortOrder||0)||String(a.name).localeCompare(String(b.name)));
+  return NextResponse.json({data},{headers:{"Cache-Control":"public, s-maxage=300, stale-while-revalidate=900"}});
+ }catch{return NextResponse.json({error:"Categories are temporarily unavailable."},{status:503});}
 }
