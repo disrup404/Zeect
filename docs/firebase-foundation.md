@@ -26,6 +26,7 @@ Public web-app configuration (safe to expose in browser):
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (optional)
 - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` (optional; product images currently remain in `public/products`)
+- `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` (optional; Google Analytics measurement ID, if Analytics is enabled)
 
 Server-only Admin SDK configuration:
 
