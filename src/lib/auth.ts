@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
-import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
-import { getFirebaseAdminDb } from "@/lib/firebase/admin";
+import { getFirebaseAdminAuth, getFirebaseAdminDb } from "@/lib/firebase/admin";
 import { FIREBASE_SESSION_COOKIE } from "@/lib/firebase/session";
 
 export type SessionUser = { id: string; email: string; name: string; role: "CUSTOMER" | "ADMIN" };
@@ -12,11 +11,12 @@ export async function getSession(): Promise<SessionUser | null> {
   try {
     const decoded = await getFirebaseAdminAuth().verifySessionCookie(token, true);
     if (!decoded.email || !decoded.email_verified) return null;
+    const claims = decoded as unknown as { admin?: boolean; name?: string };
     const snap = await getFirebaseAdminDb().collection("users").doc(decoded.uid).get();
     const profile = snap.data();
     if (profile?.isActive === false) return null;
-    const role = decoded.admin === true || profile?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
-    return { id: decoded.uid, email: decoded.email, name: String(profile?.name || decoded.name || decoded.email.split("@")[0]), role };
+    const role = claims.admin === true || profile?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
+    return { id: decoded.uid, email: decoded.email, name: String(profile?.name || claims.name || decoded.email.split("@")[0]), role };
   } catch { return null; }
 }
 

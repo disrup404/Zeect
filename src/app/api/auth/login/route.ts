@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
     const userRef = getFirebaseAdminDb().collection("users").doc(decoded.uid);
     const existing = await userRef.get();
     if (existing.data()?.isActive === false) return NextResponse.json({ error: "This account is disabled. Contact the store." }, { status: 403 });
-    const name = String(existing.data()?.name || decoded.name || email.split("@")[0]);
+    const decodedName = (decoded as unknown as { name?: string }).name;
+    const name = String(existing.data()?.name || decodedName || email.split("@")[0]);
     await userRef.set({
       uid: decoded.uid, email, name, role: isAdmin ? "ADMIN" : "CUSTOMER",
       isActive: true, updatedAt: new Date().toISOString(),
