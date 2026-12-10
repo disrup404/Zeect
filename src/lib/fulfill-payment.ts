@@ -1,6 +1,7 @@
 import {db} from "@/lib/firebase/store";
 type VerifiedPayment={status:string;reference:string;amount:number;currency:string;id:number;paid_at?:string};
-export async function fulfillVerifiedPayment(data:VerifiedPayment){
+type FulfilledOrder={id:string;orderNumber:string;status:string};
+export async function fulfillVerifiedPayment(data:VerifiedPayment):Promise<FulfilledOrder>{
  if(data.status!=="success"||data.currency!=="NGN")throw new Error("PAYMENT_NOT_SUCCESSFUL");
  const paymentRef=db().collection("payments").doc(data.reference);
  return db().runTransaction(async tx=>{
@@ -9,7 +10,7 @@ export async function fulfillVerifiedPayment(data:VerifiedPayment){
   if(!orderSnap.exists)throw new Error("ORDER_NOT_FOUND");const order=orderSnap.data()!;
   if(Number(payment.amountKobo)!==data.amount||Number(order.totalKobo)!==data.amount)throw new Error("PAYMENT_AMOUNT_MISMATCH");
   if(payment.currency!==data.currency)throw new Error("PAYMENT_CURRENCY_MISMATCH");
-  if(payment.status==="SUCCESS"&&order.paymentStatus==="SUCCESS")return {id:orderSnap.id,...order};
+  if(payment.status==="SUCCESS"&&order.paymentStatus==="SUCCESS")return {id:orderSnap.id,orderNumber:String(order.orderNumber||""),status:String(order.status||"PROCESSING")};
   if(order.status==="CANCELLED")throw new Error("ORDER_CANCELLED");
   if(order.reservationExpiresAt&&new Date(order.reservationExpiresAt).getTime()<Date.now())throw new Error("RESERVATION_EXPIRED");
   const items=Array.isArray(order.items)?order.items:[];const productRefs=items.filter((i:any)=>i.productId).map((i:any)=>db().collection("products").doc(i.productId));
@@ -19,6 +20,6 @@ export async function fulfillVerifiedPayment(data:VerifiedPayment){
   tx.update(paymentRef,{status:"SUCCESS",providerTransactionId:String(data.id),paidAt:data.paid_at||new Date().toISOString(),rawVerification:{status:data.status,reference:data.reference,amount:data.amount,currency:data.currency,id:data.id}});
   for(const item of items){if(!item.productId)continue;const ref=db().collection("products").doc(item.productId);const p=productById.get(item.productId)!;tx.update(ref,{stockQuantity:Number(p.data()!.stockQuantity)-item.quantity,reservedQuantity:Number(p.data()!.reservedQuantity||0)-item.quantity,updatedAt:new Date().toISOString()});tx.set(db().collection("inventoryMovements").doc(),{productId:item.productId,type:"SALE",quantity:-item.quantity,note:"Order "+order.orderNumber,referenceId:orderSnap.id,createdAt:new Date().toISOString()});}
   tx.update(orderRef,{status:"PROCESSING",paymentStatus:"SUCCESS",reservationExpiresAt:null,updatedAt:new Date().toISOString()});
-  return {id:orderSnap.id,...order,status:"PROCESSING",paymentStatus:"SUCCESS"};
+  return {id:orderSnap.id,orderNumber:String(order.orderNumber||""),status:"PROCESSING"};
  });
 }
