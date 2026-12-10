@@ -14,26 +14,11 @@ Do not infer product size, ingredients, selling prices, stock quantity or produc
 
 ## Catalogue structure
 
-The store starts with five canonical categories:
-
-- Face Cream
-- Kids Cream
-- Body Lotion
-- Soap
-- Hair Care
-
-The categories API creates these documents in Firestore on first use. Additional categories can be introduced through a reviewed admin workflow when that capability is added.
+The store starts with five canonical categories: Face Cream, Kids Cream, Body Lotion, Soap and Hair Care. The categories API creates these documents in Firestore on first use.
 
 ## Product record required before publishing
 
-For every sellable item, confirm:
-
-- Exact product name and brand as printed on the packaging.
-- Size, volume and variant.
-- Selling price in NGN.
-- Physical stock quantity actually available.
-- At least one image matching the exact product and variant.
-- Whether the item is active and available for sale.
+For every sellable item, confirm the exact product name and brand, size/variant, selling price in NGN, physically counted stock, and at least one image matching the exact product and variant. Keep records unpublished until all details are checked.
 
 Do not publish generic editorial beauty imagery as if it were a photograph of a specific branded product. Review image-provider terms and secure permission to use third-party product images commercially.
 
@@ -46,4 +31,4 @@ Do not publish generic editorial beauty imagery as if it were a photograph of a 
 5. Keep products unpublished until all product information is checked.
 6. Publish only products that are ready to sell.
 
-No old customer accounts, password hashes, orders, payment records or other personal data are imported. Do not recreate old accounts or copy password hashes into Firebase.
+No old customer accounts, password hashes, orders, payment records or other personal data are imported.

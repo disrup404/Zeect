@@ -8,7 +8,7 @@ export async function GET(){
  if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
  const categoryRef=db().collection("categories");let cs=await categoryRef.get();
  if(cs.empty){const batch=db().batch();for(let i=0;i<defaults.length;i++){const [slug,name]=defaults[i];batch.set(categoryRef.doc(slug),{name,slug,description:"",imageUrl:"",isActive:true,sortOrder:i,createdAt:new Date().toISOString()});}await batch.commit();cs=await categoryRef.get();}
- const [ps]=await Promise.all([db().collection("products").get()]);
+ const ps=await db().collection("products").get();
  const categories=cs.docs.map(d=>({id:d.id,...d.data()})).filter((c:any)=>c.isActive).sort((a:any,b:any)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const categoryMap=new Map(categories.map((c:any)=>[c.id,c]));
  const products=ps.docs.map(d=>{const p:any={id:d.id,...d.data()};return {...p,category:categoryMap.get(p.categoryId)||{name:p.categoryName||"Uncategorised"},reservedQuantity:Number(p.reservedQuantity||0)}}).sort((a:any,b:any)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
