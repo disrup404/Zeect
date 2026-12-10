@@ -1,18 +1,11 @@
-import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-
-export async function GET() {
-  const user = await getSession();
-  if (!user) return NextResponse.json({ error: "Sign in to view your orders." }, { status: 401 });
-  const orders = await prisma.order.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    select: {
-      orderNumber: true, status: true, paymentStatus: true, totalKobo: true, currency: true, createdAt: true, shippingCarrier: true, trackingCode: true, shippedAt: true, deliveredAt: true,
-      items: { select: { productName: true, quantity: true, unitPriceKobo: true, lineTotalKobo: true } },
-    },
-    take: 50,
-  });
-  return NextResponse.json({ data: orders });
+import {NextResponse} from "next/server";
+import {getSession} from "@/lib/auth";
+import {db} from "@/lib/firebase/store";
+import type {FirestoreOrder} from "@/lib/firebase/types";
+export async function GET(){
+ const user=await getSession();if(!user)return NextResponse.json({error:"Sign in to view your orders."},{status:401});
+ const snap=await db().collection("orders").where("userId","==",user.id).limit(50).get();
+ const orders:FirestoreOrder[]=snap.docs.map(d=>({id:d.id,...d.data()} as FirestoreOrder));
+ orders.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ return NextResponse.json({data:orders});
 }

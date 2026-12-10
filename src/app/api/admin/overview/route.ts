@@ -1,16 +1,14 @@
-import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-
-export async function GET() {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const [products, orders, customers, revenue, recentOrders, lowStock] = await Promise.all([
-    prisma.product.count(),
-    prisma.order.count(),
-    prisma.user.count({ where: { role: "CUSTOMER" } }),
-    prisma.order.aggregate({ where: { paymentStatus: "SUCCESS" }, _sum: { totalKobo: true } }),
-    prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, orderNumber: true, customerName: true, totalKobo: true, status: true, paymentStatus: true, createdAt: true } }),
-    prisma.product.findMany({ where: { isPublished: true, stockQuantity: { lte: 5 } }, take: 10, select: { id: true, name: true, sku: true, stockQuantity: true } }),
-  ]);
-  return NextResponse.json({ metrics: { products, orders, customers, revenueKobo: revenue._sum.totalKobo ?? 0 }, recentOrders, lowStock });
+import {NextResponse} from "next/server";
+import {requireAdmin} from "@/lib/auth";
+import {db} from "@/lib/firebase/store";
+import type {FirestoreOrder,FirestoreProduct} from "@/lib/firebase/types";
+export async function GET(){
+ if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
+ const [p,o,u]=await Promise.all([db().collection("products").get(),db().collection("orders").get(),db().collection("users").get()]);
+ const orders:FirestoreOrder[]=o.docs.map(d=>({id:d.id,...d.data()} as FirestoreOrder));
+ const products:FirestoreProduct[]=p.docs.map(d=>({id:d.id,...d.data()} as FirestoreProduct));
+ const paid=orders.filter(order=>order.paymentStatus==="SUCCESS");
+ const recentOrders=[...orders].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,8);
+ const lowStock=products.filter(product=>product.isPublished&&Number(product.stockQuantity||0)<=5).slice(0,10);
+ return NextResponse.json({metrics:{products:p.size,orders:o.size,customers:u.docs.filter(d=>d.data().role!=="ADMIN").length,revenueKobo:paid.reduce((sum,order)=>sum+Number(order.totalKobo||0),0)},recentOrders,lowStock});
 }

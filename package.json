@@ -4,30 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/prepare-product-images.mjs && node scripts/prisma-generate.mjs && node scripts/seed-products-if-configured.mjs && next build",
+    "build": "node scripts/prepare-product-images.mjs && next build",
     "start": "next start",
-    "lint": "eslint .",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio",
-    "db:seed-admin": "tsx prisma/seed-admin.ts",
-    "db:seed": "tsx prisma/seed.ts",
-    "db:seed-catalogue": "tsx prisma/seed-catalogue.ts",
-    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
-    "db:import-legacy": "tsx prisma/import-legacy-products.ts",
-    "db:seed-uploaded-images": "tsx prisma/seed-uploaded-images.ts"
+    "lint": "eslint ."
   },
   "dependencies": {
     "next": "^15.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "lucide-react": "^0.468.0",
-    "@prisma/client": "^6.5.0",
     "zod": "^3.24.2",
-    "bcryptjs": "^2.4.3",
-    "jose": "^6.0.10",
     "firebase": "^11.6.0",
     "firebase-admin": "^13.2.0",
     "server-only": "^0.0.1"
@@ -39,11 +25,8 @@
     "typescript": "^5.8.2",
     "tailwindcss": "^4.0.14",
     "@tailwindcss/postcss": "^4.0.14",
-    "prisma": "^6.5.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "^15.2.4",
-    "@eslint/eslintrc": "^3.3.1",
-    "tsx": "^4.19.3",
-    "@types/bcryptjs": "^2.4.6"
+    "@eslint/eslintrc": "^3.3.1"
   }
 }
