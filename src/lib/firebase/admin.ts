@@ -4,18 +4,18 @@ import { applicationDefault, cert, getApp, getApps, initializeApp } from "fireba
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
-type ServiceAccount = {
+type ServiceAccountJson = {
   project_id: string;
   client_email: string;
   private_key: string;
 };
 
-function parseServiceAccount(): ServiceAccount | undefined {
+function parseServiceAccount(): ServiceAccountJson | undefined {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) return undefined;
 
   try {
-    const parsed = JSON.parse(raw) as ServiceAccount;
+    const parsed = JSON.parse(raw) as ServiceAccountJson;
     if (!parsed.project_id || !parsed.client_email || !parsed.private_key) {
       throw new Error("Service account JSON is missing project_id, client_email or private_key.");
     }
@@ -36,7 +36,11 @@ export function getFirebaseAdminApp() {
   if (!projectId) throw new Error("FIREBASE_PROJECT_ID is not configured.");
 
   const serviceAccount = parseServiceAccount();
-  const credential = serviceAccount ? cert(serviceAccount) : applicationDefault();
+  const credential = serviceAccount ? cert({
+    projectId: serviceAccount.project_id,
+    clientEmail: serviceAccount.client_email,
+    privateKey: serviceAccount.private_key,
+  }) : applicationDefault();
 
   return initializeApp({ credential, projectId });
 }
