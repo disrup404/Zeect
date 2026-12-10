@@ -48,7 +48,7 @@ Authorization: Bearer YOUR_CRON_SECRET
 
 ## 6. Prepare the catalogue
 
-The categories API creates the five standard departments on first use. Product records must be created in Admin → Products. Confirm each product name, image, selling price, SKU and physically counted stock. Keep products unpublished until reviewed. No product prices or stock quantities are guessed.
+The categories API creates the five standard departments on first use. The first visit to Admin → Products seeds the supplied catalogue images as unpublished Firestore drafts with zero price and zero stock. This preserves the existing catalogue without inventing selling prices or inventory. Confirm each product name, image, selling price, SKU and physically counted stock. Keep products unpublished until reviewed.
 
 Existing product images remain in `public/products`. No customer accounts, passwords, orders or payment data from the legacy system are migrated.
 

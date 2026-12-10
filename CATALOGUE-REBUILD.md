@@ -8,7 +8,7 @@ The catalogue is therefore a clean rebuild, not a recovered copy of the old stor
 
 ## Existing image assets
 
-The supplied `Zeecity image.zip` contains product-named image files. The build extracts them into `public/products/` automatically. These images can be used when creating product records in the Firestore-backed Admin → Products screen.
+The supplied `Zeecity image.zip` contains product-named image files. The build extracts them into `public/products/` automatically. On the first visit to Admin → Products, the existing catalogue list is seeded into Firestore as unpublished drafts with local or referenced image paths, zero price and zero stock.
 
 Do not infer product size, ingredients, selling prices, stock quantity or product claims from filenames alone. Confirm the exact product and variant before publishing.
 
@@ -26,8 +26,8 @@ Do not publish generic editorial beauty imagery as if it were a photograph of a 
 
 1. Configure Firebase Authentication and Firestore.
 2. Register and verify the administrator account specified by `ADMIN_EMAIL`.
-3. Open Admin → Products. The five canonical categories are initialized automatically.
-4. Create each product with its confirmed price, SKU, approved image and counted stock.
+3. Open Admin → Products. The five canonical categories and existing catalogue drafts are initialized automatically.
+4. Enter each product's confirmed price and physical stock.
 5. Keep products unpublished until all product information is checked.
 6. Publish only products that are ready to sell.
 

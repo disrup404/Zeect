@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {z} from "zod";
 import {requireAdmin} from "@/lib/auth";
 import {db} from "@/lib/firebase/store";
+import {allProducts, categories as catalogueCategories} from "@/lib/catalogue";
 import type {FirestoreCategory,FirestoreProduct} from "@/lib/firebase/types";
 const defaults:Array<[string,string]>=[["face-cream","Face Cream"],["kids-cream","Kids Cream"],["body-lotion","Body Lotion"],["soap","Soap"],["hair-care","Hair Care"]];
 const productSchema=z.object({categoryId:z.string().min(1),name:z.string().trim().min(2).max(140),slug:z.string().trim().min(2).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),sku:z.string().trim().min(2).max(80),shortDescription:z.string().max(300).optional(),description:z.string().max(10000).optional(),priceKobo:z.number().int().positive(),compareAtPriceKobo:z.number().int().positive().nullable().optional(),stockQuantity:z.number().int().min(0),isActive:z.boolean().default(true),isPublished:z.boolean().default(false),isFeatured:z.boolean().default(false),images:z.array(z.object({url:z.string().url(),alt:z.string().max(200).optional()})).max(10).default([])});
@@ -9,7 +10,22 @@ export async function GET(){
  if(!await requireAdmin())return NextResponse.json({error:"Forbidden"},{status:403});
  const categoryRef=db().collection("categories");let cs=await categoryRef.get();
  if(cs.empty){const batch=db().batch();for(let i=0;i<defaults.length;i++){const [slug,name]=defaults[i];batch.set(categoryRef.doc(slug),{name,slug,description:"",imageUrl:"",isActive:true,sortOrder:i,createdAt:new Date().toISOString()});}await batch.commit();cs=await categoryRef.get();}
- const ps=await db().collection("products").get();
+ const productRef=db().collection("products");let ps=await productRef.get();
+ if(ps.empty){
+  const batch=db().batch();const createdAt=new Date().toISOString();
+  for(const item of allProducts){
+   const category=catalogueCategories.find(entry=>entry.slug===item.category);
+   batch.set(productRef.doc(item.slug),{
+    name:item.name,slug:item.slug,sku:"ZC-"+item.slug.toUpperCase(),categoryId:item.category,
+    categoryName:category?.name||item.category,categorySlug:item.category,
+    shortDescription:"Product details, selling price and physical stock pending verification.",
+    description:"",priceKobo:0,compareAtPriceKobo:null,stockQuantity:0,reservedQuantity:0,
+    isActive:true,isPublished:false,isFeatured:false,images:[{url:item.image,alt:item.name}],
+    createdAt,updatedAt:createdAt
+   });
+  }
+  await batch.commit();ps=await productRef.get();
+ }
  const categories:FirestoreCategory[]=cs.docs.map(d=>({id:d.id,...d.data()} as FirestoreCategory)).filter(category=>category.isActive!==false).sort((a,b)=>Number(a.sortOrder||0)-Number(b.sortOrder||0));
  const categoryMap=new Map(categories.map(category=>[category.id,category] as const));
  const products:FirestoreProduct[]=ps.docs.map(d=>({id:d.id,...d.data()} as FirestoreProduct));
