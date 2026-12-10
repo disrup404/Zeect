@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+      - migration/firebase-native
       - redevelopment/nextjs-storefront
   pull_request:
     branches:
       - main
+      - migration/firebase-native
       - redevelopment/nextjs-storefront
 
 concurrency:
@@ -17,52 +19,14 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-          POSTGRES_DB: zeecity
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U test -d zeecity"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Validate Prisma schema
-        run: npx prisma validate
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-      - name: Generate Prisma client
-        run: npx prisma generate
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-      - name: Apply production migrations to test PostgreSQL
-        run: npm run db:deploy
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-      - name: Seed initial catalogue categories
-        run: npm run db:seed
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-      - name: Seed products from supplied Zeecity images
-        run: npm run db:seed-uploaded-images
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
       - name: Type-check
         run: npx tsc --noEmit
       - name: Lint
@@ -70,7 +34,9 @@ jobs:
       - name: Production build
         run: npm run build
         env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/zeecity
-          DIRECT_URL: postgresql://test:test@localhost:5432/zeecity
-          AUTH_SECRET: ci-only-secret-that-is-long-enough-for-tests
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: zeecity-98e72.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: zeecity-98e72
+          NEXT_PUBLIC_FIREBASE_APP_ID: ci-placeholder
+          FIREBASE_PROJECT_ID: zeecity-98e72
           APP_URL: https://example.invalid

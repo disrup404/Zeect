@@ -1,77 +1,55 @@
-# Zeecity Firebase foundation
+# Zeecity Firebase implementation
 
-This commit adds Firebase SDK configuration and Firestore security scaffolding. It does **not** switch the live application from Prisma/PostgreSQL to Firestore yet. Existing routes continue using Prisma until the database migration is implemented and tested.
+Zeecity now uses Firebase Authentication and Cloud Firestore in its application code. PostgreSQL and Prisma have been removed from the runtime, build scripts and dependency list.
 
 ## Firebase project
 
-Create a dedicated Firebase project for Zeecity. Do not reuse the Jane Android Firebase project.
+- Project ID: `zeecity-98e72`
+- Firestore region: `europe-west2`
+- Authentication: Email/Password
+- Web app configuration is stored in `.env.example`.
 
-1. Open the Firebase Console and create a project named Zeecity (or another available project ID).
-2. Add a Web app to the project.
-3. Enable **Authentication > Sign-in method > Email/Password**.
-4. Enable **Firestore Database** in production mode. Choose a region close to the customers and application users where practical. Firestore location cannot be changed after creation.
-5. In Authentication settings, add the eventual Netlify production domain and local development domain to Authorized domains.
-6. Configure the email verification template and sender details before enabling customer registration.
-7. Do not create a public service-account key unless needed for the deployment environment. If a key is used, store it only as a server-side secret.
+Add localhost and the Netlify production hostname to Firebase Authentication's authorized domains. Configure the verification email template before opening customer registration.
 
-A separate Firebase project isolates Zeecity customers, orders, authentication and billing from Jane.
+## Server credentials
 
-## Environment variables
+The server uses Firebase Admin SDK. Set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON` in the hosting environment. The latter must contain the complete service-account JSON and must remain a private server-side secret. Never paste it into source code or a public issue.
 
-Public web-app configuration (safe to expose in browser):
+## Authentication
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (optional)
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` (optional; product images currently remain in `public/products`)
-- `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` (optional; Google Analytics measurement ID, if Analytics is enabled)
+The account form creates credentials with Firebase Authentication, sends an email verification message and signs out the new account. A customer can establish the Zeecity HttpOnly session only after Firebase reports the email as verified. The server validates ID tokens and issues revocable Firebase session cookies.
 
-Server-only Admin SDK configuration:
+Set `ADMIN_EMAIL` to the administrator's exact email. Register and verify that address through the normal account flow. On verified sign-in, the server grants the Firebase custom claim `admin: true`. The client cannot assign admin privileges.
 
-- `FIREBASE_PROJECT_ID`
-- `FIREBASE_SERVICE_ACCOUNT_JSON` — the complete service-account JSON on one line, stored as a deployment secret. Never use a `NEXT_PUBLIC_` prefix.
-- Alternatively, use Application Default Credentials where the hosting platform supports them.
+## Firestore collections
 
-Never commit service-account JSON, private keys, Firebase Admin credentials, customer records or real environment files.
+- `users/{uid}`: customer profile, role and account status
+- `categories/{categoryId}`: canonical departments and sort order
+- `products/{productId}`: catalogue data, image metadata, price in kobo and stock counts
+- `orders/{orderId}`: customer/delivery snapshots, item snapshots, totals and status
+- `payments/{paystackReference}`: payment reference, order link and verification data
+- `inventoryMovements/{movementId}`: stock adjustment history
 
-## Firestore access model
+The categories API creates the five standard categories on first use. Product prices and stock must be confirmed in the admin dashboard before publishing.
 
-The initial `firestore.rules` denies all direct browser reads and writes. The application will access Firestore through Next.js server routes using Firebase Admin SDK. Admin SDK requests bypass Firestore client rules, so every server route must authenticate the caller, authorize the role, validate input and enforce ownership.
+## Security model
 
-Do not loosen these rules just to make a page work. If a future feature needs direct client reads, add narrowly scoped rules and tests for that exact collection.
+Firestore client rules deny all direct client access. Application routes use the Admin SDK and enforce authentication, admin authorization and customer order ownership. Firebase Authentication owns passwords and verification state; passwords are not copied into Firestore.
 
-## Initial collection design
+## Paystack and inventory
 
-The planned Firestore model will use document IDs and denormalized snapshots rather than SQL joins:
+Paystack remains the hosted payment provider. Checkout loads trusted prices from Firestore and reserves stock inside a Firestore transaction for 30 minutes. Payment verification and webhook processing call Paystack's verification API, compare reference, amount and currency, and fulfill an order once. Failed and expired reservations release stock transactionally.
 
-- `users/{uid}` — profile, role, account status and contact details; Firebase Authentication owns passwords and email verification.
-- `categories/{categoryId}` — canonical storefront departments and display order.
-- `products/{productId}` — category ID/slug, product details, price in kobo, stock/reserved quantities, publication flags and image metadata.
-- `orders/{orderId}` — customer and shipping snapshots, item snapshots, totals, order/payment status and reservation expiry.
-- `payments/{reference}` — Paystack reference, amount, currency, status and verification metadata.
-- `inventoryMovements/{movementId}` — auditable stock changes.
-- `coupons/{couponId}` and `couponRedemptions/{redemptionId}` — discounts and usage.
-- `reviews/{reviewId}` — customer reviews and moderation state.
-- `storeSettings/{key}` — shipping and store configuration.
+Set `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET`, `SHIPPING_FEE_KOBO`, `NEXT_PUBLIC_SHIPPING_FEE_KOBO`, `APP_URL` and `CRON_SECRET`. Configure a scheduler to call `/api/cron/expire-orders` every 15 minutes with the bearer cron secret.
 
-The exact schema and indexes will be finalized against the existing API and admin screens before the Prisma layer is removed.
+## Deployment checklist
 
-## Payment and inventory requirements
+1. Enable Email/Password authentication and verify the sender configuration.
+2. Add localhost and the deployed hostname to authorized domains.
+3. Store Firebase Admin service-account JSON in Netlify's private environment variables.
+4. Set the administrator email and Paystack test credentials.
+5. Set shipping fee values in kobo. Keep the public and server values identical.
+6. Deploy a staging build and test registration, verification, login, admin access, product editing, checkout, Paystack callback/webhook, inventory updates and order history.
+7. Switch to live Paystack credentials only after the full test passes.
 
-Paystack remains the payment provider. A browser redirect is not proof of payment. The server must verify the transaction with Paystack, compare reference/amount/currency against the stored order, and fulfill it exactly once. Order creation, stock reservation, payment fulfillment and reservation expiry must use Firestore transactions or equivalent idempotent operations. Never decrement stock twice when Paystack retries a webhook.
-
-## Migration sequence
-
-1. Create the dedicated Firebase project and provide its web configuration and server credential through secrets.
-2. Implement and test Firestore repositories against the existing product, account, admin, checkout, payment and order APIs.
-3. Move authentication to Firebase Authentication, require verified email, and assign admin privileges only through a trusted server-side process.
-4. Seed the five canonical categories and product catalogue after confirming actual prices and stock.
-5. Test Paystack test-mode checkout, webhook retries, failed payments, expired reservations and concurrent stock purchases.
-6. Deploy a staging build on Netlify and run the full smoke test.
-7. Only then switch production traffic and remove the old Prisma/PostgreSQL configuration.
-
-## Local setup
-
-Install dependencies with `npm install`, copy `.env.example` to `.env.local`, and fill in the Firebase web configuration. The existing application still requires its current database configuration until the migration is complete.
+No old customer accounts, passwords, orders or payment data are migrated. Existing product images remain in the repository. Do not publish catalogue products until their actual prices and stock have been confirmed.
