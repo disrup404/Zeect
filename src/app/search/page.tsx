@@ -1,11 +1,44 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { formatNaira } from "@/lib/money";
-
+import {allProducts,categories} from "@/lib/catalogue";
 type Props={searchParams:Promise<{q?:string}>};
-export async function generateMetadata({searchParams}:Props){const {q=""}=await searchParams;return{title:q?`Search: ${q} | Zeecity Cosmetics`:"Search | Zeecity Cosmetics",robots:{index:false,follow:true}};}
+const categoryKeywords:Record<string,string[]>={
+ "face-cream":["face","facial","cream","acne","blemish","toner","sunscreen","spf","skin","serum"],
+ "kids-cream":["kid","kids","baby","babies","child","children","infant","toddler"],
+ "body-lotion":["body","lotion","moisturiser","moisturizer","oil","jelly","wash","milk"],
+ "soap":["soap","bar","bathing","bath","cleanser","cleansing"],
+ "hair-care":["hair","shampoo","conditioner","scalp","dandruff","braid"]
+};
+const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+export async function generateMetadata({searchParams}:Props){
+ const {q=""}=await searchParams;
+ return {title:q.trim()?"Search: "+q.trim()+" | Zeecity Cosmetics":"Search | Zeecity Cosmetics",robots:{index:false,follow:true}};
+}
 export default async function SearchPage({searchParams}:Props){
- const {q=""}=await searchParams;const term=q.trim().slice(0,100);
- const products=term?await prisma.product.findMany({where:{isActive:true,isPublished:true,OR:[{name:{contains:term,mode:"insensitive"}},{description:{contains:term,mode:"insensitive"}},{shortDescription:{contains:term,mode:"insensitive"}}]},take:48,orderBy:{isFeatured:"desc"},select:{id:true,name:true,slug:true,priceKobo:true,category:{select:{name:true}},images:{orderBy:{sortOrder:"asc"},take:1,select:{url:true,alt:true}}}}):[];
- return <main className="min-h-screen bg-white px-6 py-10 text-[#25211f] md:px-16"><Link href="/" className="font-serif text-3xl">zee<span className="text-[#b76e79]">city</span>.</Link><form action="/search" className="mt-14 flex max-w-2xl gap-2"><input name="q" defaultValue={term} placeholder="Search skincare, body care, hair care…" className="min-w-0 flex-1 border border-[#e5ded7] px-4 py-4 text-base"/><button className="bg-[#292321] px-6 text-xs uppercase tracking-widest text-white">Search</button></form><h1 className="mt-10 font-serif text-4xl">{term?`Results for “${term}”`:"Search Zeecity"}</h1>{term&&<p className="mt-2 text-sm text-[#77716d]">{products.length} product{products.length===1?"":"s"} found</p>}{products.length?<div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-4">{products.map(p=><Link key={p.id} href={`/products/${p.slug}`}><div className="aspect-[3/4] bg-[#f8f5f0]">{p.images[0]&&<img src={p.images[0].url} alt={p.images[0].alt||p.name} className="h-full w-full object-cover"/>}</div><small className="mt-3 block text-[10px] uppercase tracking-widest text-[#77716d]">{p.category.name}</small><h2 className="mt-1 font-serif text-lg">{p.name}</h2><p className="mt-1 text-sm">{formatNaira(p.priceKobo)}</p></Link>)}</div>:term?<p className="mt-8 border border-[#e5ded7] p-8 text-sm text-[#77716d]">No products matched that search. Try a different word.</p>:<p className="mt-4 text-sm text-[#77716d]">Find something for your next beauty ritual.</p>}</main>;
+ const {q=""}=await searchParams;
+ const term=q.trim().slice(0,100);
+ const normalized=normalize(term);
+ const words=normalized.split(/\s+/).filter(Boolean);
+ const matches=term?allProducts.filter(product=>{
+  const name=normalize(product.name);
+  return name.includes(normalized)||words.some(word=>word.length>2&&name.includes(word));
+ }):[];
+ const matchedCategories=term?categories.filter(category=>{
+  const keywords=categoryKeywords[category.slug]||[];
+  const categoryText=normalize(category.name+" "+category.description);
+  return keywords.some(keyword=>words.includes(keyword)||normalized.includes(keyword))||words.some(word=>word.length>2&&categoryText.includes(word));
+ }):[];
+ const suggestedCategories=matches.length?[]:(matchedCategories.length?matchedCategories:[...categories]);
+ const suggestions=matches.length?[]:suggestedCategories.flatMap(category=>allProducts.filter(p=>p.category===category.slug).slice(0,3)).slice(0,12);
+ const displayedProducts=matches.length?matches:suggestions;
+ return <main className="inner-page search-page">
+  <div className="page-intro"><span className="eyebrow">Find your next essential</span><h1>Search Zeecity</h1><p>Search across our available products and five departments.</p></div>
+  <form action="/search" className="search-form"><input name="q" defaultValue={term} placeholder="Try baby lotion, shampoo, soap…" aria-label="Search products" className="search-input"/><button className="search-button" type="submit">Search</button></form>
+  {term&&<section className="search-results">
+   {matches.length>0?<p className="search-results-note">{matches.length} product{matches.length===1?"":"s"} found for “{term}”.</p>:<>
+    <div className="search-empty"><h2>We couldn’t find “{term}”.</h2><p>{matchedCategories.length?"Your search may be related to these departments. Here are some products currently listed:":"That item is not currently in our catalogue. Here are some of the products and departments we do have:"}</p></div>
+    <div className="category-pills">{suggestedCategories.map(c=><Link href={"/category/"+c.slug} key={c.slug}>{c.name}</Link>)}</div>
+   </>}
+   {displayedProducts.length>0?<div className="product-grid catalogue-grid">{displayedProducts.map(p=><Link className="product-card" href={"/products/"+p.slug} key={p.slug}><div className="product-image"><img src={p.image} alt={p.name}/></div><div className="product-meta"><small>{categories.find(c=>c.slug===p.category)?.name}</small><h3>{p.name}</h3><p>Price to be confirmed</p></div></Link>)}</div>:<p className="search-empty">We’re still adding products to this department. Browse the full collection to see what is available.</p>}
+  </section>}
+ </main>;
 }
