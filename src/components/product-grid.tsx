@@ -6,7 +6,7 @@ type CatalogueItem={name:string;slug:string;category:string;image:string;referen
 type Category={name:string;slug:string};
 type StoreProduct={id:string;name:string;slug:string;categorySlug:string;categoryName?:string;priceKobo:number;stockQuantity:number;reservedQuantity:number;isPublished:boolean;images?:{url:string;alt?:string}[]};
 const money=(k:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(k/100);
-export default function ProductGrid({products,categories,categoryFilter}:{products:CatalogueItem[];categories:Category[];categoryFilter?:string}){
+export default function ProductGrid({products,categories,categoryFilter}:{products:CatalogueItem[];categories:readonly Category[];categoryFilter?:string}){
  const [storeProducts,setStoreProducts]=useState<StoreProduct[]>([]),[loaded,setLoaded]=useState(false);
  useEffect(()=>{fetch("/api/products?limit=48").then(r=>r.ok?r.json():Promise.reject()).then(d=>setStoreProducts(d.data||[])).catch(()=>setStoreProducts([])).finally(()=>setLoaded(true));},[]);
  const bySlug=new Map(storeProducts.map(p=>[p.slug,p]));
