@@ -2,7 +2,6 @@
 import {FormEvent,useEffect,useState} from "react";
 type Category={id:string;name:string};
 type Product={id:string;name:string;sku:string;slug:string;categoryId:string;shortDescription?:string;priceKobo:number;stockQuantity:number;reservedQuantity:number;isPublished:boolean;images?:{url:string;alt?:string}[];category:{name:string}};
-const money=(kobo:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(kobo/100);
 export default function AdminProducts(){
  const [products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[savingId,setSavingId]=useState("");
  async function load(){const response=await fetch("/api/admin/products");const data=await response.json();if(!response.ok)throw new Error(data.error);setProducts(data.products);setCategories(data.categories);}
