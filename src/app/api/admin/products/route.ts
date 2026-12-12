@@ -14,7 +14,7 @@ export async function GET(){
   const categoryMap=new Map(categories.map(category=>[category.id,category] as const));
   const products:FirestoreProduct[]=ps.docs.map(d=>({id:d.id,...d.data()} as FirestoreProduct));
   const result=products.map(product=>({...product,category:categoryMap.get(product.categoryId)||{name:product.categoryName||"Uncategorised"},reservedQuantity:Number(product.reservedQuantity||0)})).sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
-  return NextResponse.json({products:result,categories});
+  return NextResponse.json({products:result,categories},{headers:{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0"}});
  }catch{return NextResponse.json({error:"Could not load the product catalogue."},{status:503});}
 }
 export async function POST(request:NextRequest){
