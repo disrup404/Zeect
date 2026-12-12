@@ -65,3 +65,51 @@ body{color:#1a1216;background:#fff}
 .scroll-to-top{position:fixed;right:22px;bottom:24px;z-index:80;width:48px;height:48px;border:0;border-radius:50%;background:#cc246c;color:#fff;font-size:28px;line-height:1;box-shadow:0 8px 24px rgba(26,18,22,.24);display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s}
 .scroll-to-top:hover{background:#7a0a3f;transform:translateY(-3px)}
 @media(max-width:800px){.search-form{gap:7px}.search-input{padding:14px 12px}.search-button{padding:0 18px}.scroll-to-top{right:16px;bottom:18px;width:44px;height:44px}}
+
+/* Soap category page: bespoke mobile-first collection styling */
+body:has(.soap-category-page){background:#FBEFF3;color:#3B1029}
+body:has(.soap-category-page) .soap-site-header{height:68px;padding:0 20px;background:#3B1029;border:0;color:#fff;display:flex;justify-content:space-between}
+.soap-site-header .soap-brand{font:600 24px/1 'Playfair Display',serif;color:#fff;letter-spacing:-.03em}
+.soap-site-header .soap-bag-link{font:600 14px 'DM Sans',sans-serif;color:#fff}
+.soap-category-page{min-height:65vh;background:#FBEFF3;padding:18px 16px 56px;color:#3B1029}
+.soap-intro{max-width:1100px;margin:0 auto 22px}
+.soap-back-link{display:flex;align-items:center;min-height:44px;color:#A61D5B;font-size:14px;font-weight:600}
+.soap-eyebrow{display:block;margin-top:12px;color:#A61D5B;font-size:14px;font-weight:600}
+.soap-intro h1{margin:5px 0 2px;font:600 40px/1.12 'Playfair Display',serif;color:#3B1029}
+.soap-intro p{margin:7px 0 5px;font-size:15px;color:#3B1029}
+.soap-intro small{font-size:14px;color:#76566a}
+.soap-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.soap-product-card{min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:#fff;color:#3B1029;box-shadow:0 3px 14px rgba(59,16,41,.045)}
+.soap-product-link{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0}
+.soap-product-image{width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:#fff}
+.soap-product-image img{display:block;width:100%;height:100%;object-fit:contain}
+.soap-product-info{display:flex;flex:1;flex-direction:column;gap:8px}
+.soap-product-info h2{margin:0;color:#3B1029;font:600 16px/1.3 'DM Sans',sans-serif}
+.soap-price{margin:auto 0 0;padding-top:3px;color:#3B1029;font:700 18px/1.2 'DM Sans',sans-serif}
+.soap-price-pending{margin:auto 0 0;padding-top:3px;color:#A61D5B;font:600 14px/1.3 'DM Sans',sans-serif}
+.soap-add-button,.soap-ask-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border:0;border-radius:22px;background:#A61D5B;color:#fff;text-align:center;font:700 14px/1.2 'DM Sans',sans-serif}
+.soap-add-button:disabled{opacity:.55;cursor:not-allowed}
+.soap-ask-button{border:2px solid #A61D5B;background:#fff;color:#A61D5B}
+.soap-product-combo{grid-column:1/-1}
+.soap-product-combo .soap-product-image{height:300px;aspect-ratio:auto}
+.soap-product-combo .soap-product-image img{object-fit:cover}
+.soap-product-combo .soap-product-info h2{font-size:20px}
+.soap-site-footer{display:grid;grid-template-columns:1fr;gap:25px;padding:28px 20px 20px;background:#3B1029;color:#fff}
+.soap-footer-logo{font:600 24px/1 'Playfair Display',serif;color:#fff}
+.soap-footer-brand p{margin:12px 0 0;color:#fff;font-size:14px;line-height:1.8}
+.soap-footer-navigation h2{margin:0 0 12px;font:600 18px 'Playfair Display',serif;color:#fff}
+.soap-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;color:#fff;font-size:14px}
+.soap-copyright{margin:0;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);color:#f7e8ef;font-size:12px;line-height:1.6}
+@media(min-width:700px){
+ body:has(.soap-category-page) .soap-site-header{height:76px;padding:0 max(20px,calc((100vw - 1100px)/2))}
+ .soap-category-page{padding:28px 24px 76px}
+ .soap-intro{margin-bottom:30px}
+ .soap-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .soap-product-combo{grid-column:auto}
+ .soap-site-footer{grid-template-columns:1fr 1.3fr;gap:32px;padding:38px max(28px,calc((100vw - 1100px)/2)) 24px}
+ .soap-copyright{grid-column:1/-1}
+}
+@media(min-width:1000px){
+ .soap-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .soap-product-combo{grid-column:span 2}
+}
