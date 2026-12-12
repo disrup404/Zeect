@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
 import {addCartItem} from "@/lib/cart";
 type CatalogueItem={name:string;slug:string;category:string;image:string;referenceUrl?:string};
 type Category={name:string;slug:string};
@@ -8,7 +8,17 @@ type StoreProduct={id:string;name:string;slug:string;categorySlug:string;categor
 const money=(k:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(k/100);
 export default function ProductGrid({products,categories,categoryFilter}:{products:CatalogueItem[];categories:readonly Category[];categoryFilter?:string}){
  const [storeProducts,setStoreProducts]=useState<StoreProduct[]>([]),[loaded,setLoaded]=useState(false);
- useEffect(()=>{fetch("/api/products?limit=48").then(r=>r.ok?r.json():Promise.reject()).then(d=>setStoreProducts(d.data||[])).catch(()=>setStoreProducts([])).finally(()=>setLoaded(true));},[]);
+ const refresh=useCallback(async()=>{
+  try{const response=await fetch("/api/products?limit=48",{cache:"no-store"});if(!response.ok)throw new Error("Could not load products");const data=await response.json();setStoreProducts(data.data||[]);}catch{setStoreProducts([]);}finally{setLoaded(true);}
+ },[]);
+ useEffect(()=>{
+  void refresh();
+  const interval=window.setInterval(()=>void refresh(),5000);
+  const onFocus=()=>void refresh();
+  window.addEventListener("focus",onFocus);
+  window.addEventListener("pageshow",onFocus);
+  return()=>{window.clearInterval(interval);window.removeEventListener("focus",onFocus);window.removeEventListener("pageshow",onFocus);};
+ },[refresh]);
  const bySlug=new Map(storeProducts.map(p=>[p.slug,p]));
  const extras:CatalogueItem[]=storeProducts.filter(p=>!products.some(item=>item.slug===p.slug)).map(p=>({name:p.name,slug:p.slug,category:p.categorySlug,image:p.images?.[0]?.url||""}));
  const visible=[...products,...extras].filter(item=>!categoryFilter||item.category===categoryFilter);
