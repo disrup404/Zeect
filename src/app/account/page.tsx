@@ -12,6 +12,7 @@ export default function AccountPage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
+  const [showPassword,setShowPassword]=useState(false);
   const [verificationUser,setVerificationUser]=useState<import("firebase/auth").User|null>(null);
   const [verificationEmail,setVerificationEmail]=useState("");
   const [profile,setProfile]=useState<Profile|null>(null);
@@ -69,7 +70,7 @@ export default function AccountPage() {
           <label>Phone number<input required name="phone" type="tel" inputMode="tel" autoComplete="tel" minLength={7} maxLength={20} placeholder="+234 800 000 0000"/></label>
         </>}
         <label>Email address<input required type="email" name="email" autoComplete="email"/></label>
-        <label>Password<span className="za-pass"><input required type="password" name="password" minLength={mode==="register"?10:1} autoComplete={mode==="login"?"current-password":"new-password"}/></span></label>
+        <label>Password<span className="za-pass"><input required type={showPassword?"text":"password"} name="password" minLength={mode==="register"?10:1} autoComplete={mode==="login"?"current-password":"new-password"}/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Hide":"Show"}</button></span></label>
         {mode==="register"&&<p className="za-hint">Use at least 10 characters.</p>}
         {error&&<p className="za-error" role="alert">{error}</p>}
         {notice&&<p className="za-notice" role="status">{notice}</p>}
