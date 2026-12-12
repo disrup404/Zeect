@@ -68,7 +68,8 @@ export const products=[
 ["Carrot Magic Exclusive Face Cream","carrot-magic-face-cream","face-cream","carrot magic exclusive face cream.jpg"],
 ["PanOxyl Acne Creamy Wash 4%","panoxyl-acne-creamy-wash","face-cream","Panoxyl.jpg"],
 ["Olay Vitamin C Body Wash and Lotion Set","olay-vitamin-c-set","body-lotion","OLAY-COMBO.jpeg"],
-["Disaar Anti-Acne Facial Cream","disaar-anti-acne-cream","face-cream","Disaar Anti-Acne facial Cream.jpeg"]
+["Disaar Anti-Acne Facial Cream","disaar-anti-acne-cream","face-cream","Disaar Anti-Acne facial Cream.jpeg"],
+["Nivea UV Super Water Gel SPF 50","nivea-uv-super-water-gel","face-cream","Nevea Super water gel.jpeg"]
 ].map(([name,slug,category,file])=>({name,slug,category,image:"/products/"+encodeURIComponent(file),description:productDescriptions[slug]||"A product for your everyday personal-care routine. Use as directed on the packaging."}));
 export const additionalProducts=[
 {name:"TRESemmé Rich Moisture Shampoo 500ml",slug:"tresemme-rich-moisture-shampoo-500ml",category:"hair-care",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/75/6766914/1.jpg?3407=",description:productDescriptions["tresemme-rich-moisture-shampoo-500ml"],referenceUrl:"https://www.jumia.com.ng/tresemme-rich-moisture-shampoo-500ml-419667657.html"},
