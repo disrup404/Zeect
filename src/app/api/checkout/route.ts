@@ -6,9 +6,11 @@ import {getSession} from "@/lib/auth";
 import type {FirestoreOrderItem,FirestoreProduct} from "@/lib/firebase/types";
 const schema=z.object({customerName:z.string().trim().min(2).max(100),customerEmail:z.string().trim().email().max(254),customerPhone:z.string().trim().min(7).max(30),address:z.object({recipient:z.string().trim().min(2).max(100),phone:z.string().trim().min(7).max(30),addressLine1:z.string().trim().min(5).max(200),addressLine2:z.string().trim().max(200).optional(),city:z.string().trim().min(2).max(80),state:z.string().trim().min(2).max(80),postalCode:z.string().trim().max(20).optional(),country:z.string().trim().min(2).max(80).default("Nigeria")}),items:z.array(z.object({productId:z.string().min(1),quantity:z.number().int().min(1).max(20)})).min(1).max(30)});
 export async function POST(request:NextRequest){
+ const session=await getSession();
+ if(!session)return NextResponse.json({error:"Sign in with an active, verified account before checkout."},{status:401});
  if(!process.env.PAYSTACK_SECRET_KEY)return NextResponse.json({error:"Online payment is not configured yet."},{status:503});
  const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Check your delivery details and cart."},{status:400});
- const session=await getSession();const {items,address,customerName,customerEmail,customerPhone}=parsed.data;
+ const {items,address,customerName,customerEmail,customerPhone}=parsed.data;
  const quantities=new Map<string,number>();for(const item of items)quantities.set(item.productId,(quantities.get(item.productId)||0)+item.quantity);
  const ids=[...quantities.keys()];const orderRef=db().collection("orders").doc();const reference=randomUUID().replaceAll("-","");const paymentRef=db().collection("payments").doc(reference);
  try{
