@@ -70,7 +70,7 @@ export const products=[
 ["Olay Vitamin C Body Wash and Lotion Set","olay-vitamin-c-set","body-lotion","OLAY-COMBO.jpeg"],
 ["Disaar Anti-Acne Facial Cream","disaar-anti-acne-cream","face-cream","Disaar Anti-Acne facial Cream.jpeg"],
 ["Nivea UV Super Water Gel SPF 50","nivea-uv-super-water-gel","face-cream","Nevea Super water gel.jpeg"]
-].map(([name,slug,category,file])=>({name,slug,category,image:"/products/"+encodeURIComponent(file),description:productDescriptions[slug]||"A product for your everyday personal-care routine. Use as directed on the packaging."}));
+].map(([name,slug,category,file])=>({name,slug,category,image:"/products/"+encodeURIComponent(file),description:productDescriptions[slug]||`${name} is part of the Zeecity personal-care collection. Check the supplied product label for exact ingredients, directions and precautions.`}));
 export const additionalProducts=[
 {name:"TRESemmé Rich Moisture Shampoo 500ml",slug:"tresemme-rich-moisture-shampoo-500ml",category:"hair-care",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/75/6766914/1.jpg?3407=",description:productDescriptions["tresemme-rich-moisture-shampoo-500ml"],referenceUrl:"https://www.jumia.com.ng/tresemme-rich-moisture-shampoo-500ml-419667657.html"},
 {name:"Baby Secret Milk Amino Acid Baby Body Lotion 400ml",slug:"baby-secret-milk-amino-acid-baby-body-lotion-400ml",category:"kids-cream",image:"https://ng.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/79/5081024/1.jpg?6859=",description:productDescriptions["baby-secret-milk-amino-acid-baby-body-lotion-400ml"],referenceUrl:"https://www.jumia.com.ng/baby-secret-milk-amino-acid-baby-body-lotion-400ml-420180597.html"}
