@@ -13,7 +13,7 @@ export async function ensureCatalogueSeeded(){
   writes++;
  });
  const productSnapshot=await productRef.get();
- const existingSlugs=new Set(productSnapshot.docs.map(d=>String(d.data().slug||d.id)));
+ const existingSlugs=new Set(productSnapshot.docs.map(d=>String(d.data().slug||d.id)));\n const existingBySlug=new Map(productSnapshot.docs.map(d=>[String(d.data().slug||d.id),d] as const));
  const createdAt=new Date().toISOString();
  for(const item of allProducts){
   if(existingSlugs.has(item.slug))continue;
