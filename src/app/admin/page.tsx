@@ -31,10 +31,6 @@ export default function AdminPage() {
   }
 
   return <main className="min-h-screen bg-[#f7f5f1] text-[#282321]">
-    <header className="flex items-center justify-between border-b border-[#e5ded7] bg-white px-6 py-5 md:px-12">
-      <Link href="/" className="font-serif text-2xl">zee<span className="text-[#b76e79]">city</span>.</Link>
-      <div className="flex items-center gap-5 text-xs uppercase tracking-widest"><span>Store administration</span><button onClick={logout}>Sign out</button></div>
-    </header>
     <div className="mx-auto max-w-7xl px-6 py-10 md:px-12">
       <p className="text-xs uppercase tracking-[.2em] text-[#b76e79]">Overview</p>
       <h1 className="mt-2 font-serif text-4xl">Good morning.</h1>
