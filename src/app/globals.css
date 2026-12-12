@@ -173,3 +173,67 @@ body{background:transparent}
 @media(min-width:700px){.zeecity-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.zeecity-product-featured{grid-column:auto}}
 @media(min-width:1000px){.zeecity-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.zeecity-product-featured{grid-column:span 2}}
 @media(max-width:800px){.site-header.soap-site-header{height:68px;padding:0 20px}.storefront-menu-toggle{display:flex}.storefront-nav{display:none;position:absolute;top:68px;left:0;right:0;padding:14px 22px 22px;flex-direction:column;align-items:stretch;gap:0;background:#3B1029;border:0;box-shadow:0 16px 24px rgba(35,10,25,.18)}.storefront-nav.nav-open{display:flex}.storefront-nav a{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.16)}.storefront-actions{display:none}.storefront-bag-mobile{display:flex;align-items:center;margin-left:auto;margin-right:14px}.collection-page{padding:18px 16px 56px}.zeecity-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zeecity-detail-layout{grid-template-columns:1fr;gap:25px}.zeecity-detail-image{min-height:320px;height:360px}.zeecity-product-detail{padding:20px 16px 56px}.soap-site-footer{grid-template-columns:1fr;gap:25px;padding:28px 20px 20px}.soap-copyright{grid-column:auto}}
+
+
+/* Auth page: soft glass arch with floating bubbles */
+.za-auth{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 72px);display:grid;place-items:center;padding:42px 18px;background:linear-gradient(160deg,#ffe1d3 0%,#fbd3e2 48%,#e4d6f7 100%);font-family:'DM Sans',system-ui,sans-serif;color:#2a1520}
+.za-auth *{box-sizing:border-box}
+.za-auth:before,.za-auth:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 28%,#fff 0 7%,rgba(255,255,255,.35) 22%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.55));box-shadow:inset -8px -8px 24px rgba(203,36,108,.14);animation:za-float 9s ease-in-out infinite alternate}
+.za-auth:before{width:170px;height:170px;top:-40px;left:-50px}
+.za-auth:after{width:130px;height:130px;bottom:30px;right:-55px;animation-delay:-5s}
+.za-mirror{position:relative;width:100%;max-width:440px;text-align:center;padding:64px 26px 30px;border-radius:210px 210px 32px 32px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);border:1px solid #fff;outline:1px solid rgba(203,36,108,.3);outline-offset:7px;box-shadow:0 30px 60px -24px rgba(122,40,96,.35)}
+.za-kicker{margin:0 0 12px;color:#a61d5b;font-size:10px;font-weight:700;letter-spacing:.2em}
+.za-mirror h1{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:clamp(2rem,7vw,2.35rem);line-height:1.15;margin:0 auto 10px;max-width:10em;color:#3b1029}
+.za-sub{margin:0 0 22px;color:#6f5562;font-size:14px;line-height:1.6}
+.za-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:#f8e1ec;margin-bottom:20px}
+.za-switch:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:#fff;transition:transform .25s}
+.za-switch.right:before{transform:translateX(100%)}
+.za-switch button{position:relative;border:0;background:none;padding:11px 0;font:inherit;font-size:13px;font-weight:600;color:#3b1029;cursor:pointer}
+.za-mirror form{text-align:left}
+.za-mirror label{display:block;margin-bottom:14px;color:#3b1029;font-size:.88rem;font-weight:600}
+.za-mirror input{display:block;width:100%;margin-top:6px;padding:14px 18px;font:inherit;font-size:16px;color:#2a1520;border-radius:99px;border:1px solid #efc4d8;background:#fff}
+.za-mirror input:focus{outline:3px solid rgba(203,36,108,.2);border-color:#a61d5b}
+.za-pass{display:block;position:relative}
+.za-pass input{padding-right:72px}
+.za-pass button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;padding:8px;color:#a81c59;font:inherit;font-size:13px;cursor:pointer}
+.za-hint{margin:-6px 0 14px 18px;font-size:.82rem;color:#6f5562}
+.za-error{margin:0 0 12px;text-align:center;color:#a3112f;font-size:.9rem}
+.za-notice{margin:0 0 12px;text-align:center;color:#7a0a3f;font-size:.9rem}
+.za-go{width:100%;margin-top:6px;padding:17px;border:0;border-radius:99px;cursor:pointer;color:#fff;font:inherit;font-weight:700;font-size:1.02rem;background:linear-gradient(180deg,#e0428a,#c01c63);box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 12px 22px -8px #c01c63}
+.za-go:disabled{opacity:.6;cursor:wait}
+.za-mirror>a{display:inline-block;margin-top:20px;color:#6f5562;font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+.za-mirror button:focus-visible,.za-mirror a:focus-visible{outline:3px solid #7a3fb0;outline-offset:2px}
+@keyframes za-float{to{transform:translateY(22px)}}
+@media(max-width:480px){.za-auth{min-height:calc(100vh - 68px);padding:38px 20px}.za-mirror{padding:58px 22px 28px}.za-mirror h1{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.za-auth:before,.za-auth:after{animation:none}.za-switch:before{transition:none}}
+
+/* Storefront header: hamburger, wordmark, then compact cart action */
+.site-header.soap-site-header{justify-content:flex-start;gap:18px}
+.storefront-menu-toggle{flex:0 0 auto}
+.soap-site-header .soap-brand{flex:0 0 auto}
+.storefront-nav{margin-left:auto}
+.storefront-actions{margin-left:auto}
+.storefront-cart-link{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:42px;height:42px;margin-left:18px;border-radius:50%;color:#fff}
+.storefront-cart-link:hover{background:rgba(255,255,255,.12)}
+.storefront-cart-count{position:absolute;top:0;right:0;display:grid;min-width:17px;height:17px;place-items:center;padding:0 4px;border:1px solid #3B1029;border-radius:99px;background:#fff;color:#3B1029;font-size:10px;font-weight:700;line-height:1}
+@media(min-width:801px){.site-header.soap-site-header .storefront-menu-toggle{display:none}.storefront-nav{margin-left:auto}.storefront-cart-link{margin-left:18px}}
+@media(max-width:800px){.site-header.soap-site-header{justify-content:flex-start;gap:10px}.storefront-menu-toggle{order:0}.soap-site-header .soap-brand{order:1}.storefront-nav{order:2}.storefront-cart-link{order:3;margin-left:auto;width:40px;height:40px}.storefront-actions{display:none}}
+
+
+/* Final storefront polish: centred back-to-top, consistent bag steppers and clean product photography */
+.scroll-to-top{left:50%;right:auto;bottom:24px;transform:translateX(-50%);width:48px;height:48px}
+.scroll-to-top:hover{transform:translate(-50%,-3px)}
+@media(max-width:800px){.scroll-to-top{left:50%;right:auto;bottom:18px;width:44px;height:44px}}
+.zeecity-quantity-control{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin-top:4px;padding:4px;border:1px solid #A61D5B;border-radius:24px;background:#fff;color:#3B1029;font:700 15px/1 'DM Sans',sans-serif}
+.zeecity-quantity-control button{display:grid;place-items:center;width:36px;height:34px;flex:0 0 36px;border:0;border-radius:50%;background:#A61D5B;color:#fff;font:600 22px/1 'DM Sans',sans-serif;cursor:pointer}
+.zeecity-quantity-control button:disabled{opacity:.4;cursor:not-allowed}
+.zeecity-quantity-control span{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.zeecity-quantity-detail{max-width:280px;min-height:52px}
+.zeecity-quantity-detail button{width:42px;height:42px;flex-basis:42px}
+.zeecity-product-image{background:transparent;padding:0;border:0;box-shadow:none;aspect-ratio:auto;height:auto;overflow:visible}
+.zeecity-product-image img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px}
+.zeecity-product-featured .zeecity-product-image{height:auto;aspect-ratio:auto}
+.zeecity-product-featured .zeecity-product-image img{height:auto;object-fit:contain}
+.zeecity-detail-image{background:transparent;padding:0;border:0;box-shadow:none;min-height:0;height:auto;border-radius:0;overflow:visible}
+.zeecity-detail-image img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px}
+@media(max-width:800px){.zeecity-detail-image{min-height:0;height:auto}}
