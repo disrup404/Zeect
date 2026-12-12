@@ -19,7 +19,7 @@ export default function AccountPage() {
   const [profileLoading,setProfileLoading]=useState(true);
   const [profileSaving,setProfileSaving]=useState(false);
 
-  useEffect(()=>{fetch("/api/account/profile").then(async r=>{if(!r.ok)throw new Error("SIGNED_OUT");const d=await r.json();setProfile(d.user);}).catch(()=>setProfile(null)).finally(()=>setProfileLoading(false));},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("mode")==="register")setMode("register");fetch("/api/account/profile",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("SIGNED_OUT");const d=await r.json();setProfile(d.user);}).catch(()=>setProfile(null)).finally(()=>setProfileLoading(false));},[]);
 
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setError("");setNotice("");setBusy(true);
@@ -40,7 +40,7 @@ export default function AccountPage() {
         if(!credential.user.emailVerified){setVerificationUser(credential.user);setVerificationEmail(credential.user.email||email);await sendEmailVerification(credential.user);return;}
         const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:await credential.user.getIdToken(true)})});
         const result=await response.json();if(!response.ok)throw new Error(result.error||"Sign in failed.");
-        location.href=result.user.role==="ADMIN"?"/admin":"/account";
+        const requestedNext=new URLSearchParams(window.location.search).get("next");const safeNext=requestedNext&&requestedNext.startsWith("/")&&!requestedNext.startsWith("//")?requestedNext:null;location.href=result.user.role==="ADMIN"?"/admin":(safeNext||"/account");
       }
     }catch(e){setError(e instanceof Error?e.message:"Unable to continue.");}
     finally{setBusy(false);}
