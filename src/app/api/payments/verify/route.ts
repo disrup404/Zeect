@@ -11,6 +11,7 @@ export async function POST(request: NextRequest) {
   if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ error: "Payment verification is not configured." }, { status: 503 });
   try {
     const data = await verifyPaystackTransaction(parsed.data.reference);
+    if (data.reference !== parsed.data.reference) return NextResponse.json({ error: "Payment reference mismatch." }, { status: 400 });
     const order = await fulfillVerifiedPayment(data);
     return NextResponse.json({ success: true, orderNumber: order.orderNumber, status: order.status });
   } catch (error) {
