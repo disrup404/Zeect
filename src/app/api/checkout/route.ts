@@ -26,7 +26,9 @@ export async function POST(request:NextRequest){
    tx.set(orderRef,record);tx.set(paymentRef,{reference,orderId:orderRef.id,amountKobo:totalKobo,currency:"NGN",status:"PENDING",createdAt:now});
    return {id:orderRef.id,...record};
   });
-  // Build the callback from the exact host serving checkout. This prevents a stale APP_URL\n  // from sending Paystack back to an old Netlify site hostname and a 404 page.\n  const callbackUrl = new URL("/checkout/verify", request.nextUrl.origin).toString();
+  // Build the callback from the exact host serving checkout. This prevents a stale APP_URL
+  // from sending Paystack back to an old Netlify site hostname and a 404 page.
+  const callbackUrl = new URL("/checkout/verify", request.nextUrl.origin).toString();
   const init=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:customerEmail,amount:order.totalKobo,currency:"NGN",reference,channels:["card","bank","bank_transfer","ussd","mobile_money"],callback_url:callbackUrl,metadata:{orderId:order.id,orderNumber:order.orderNumber}}),cache:"no-store",signal:AbortSignal.timeout(15000)});
   const result=await init.json().catch(()=>null);
   if(!init.ok||!result?.status||!result.data?.authorization_url){
