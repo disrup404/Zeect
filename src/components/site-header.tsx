@@ -56,12 +56,13 @@ export default function SiteHeader() {
         <Link href="/categories" onClick={close}>Categories</Link>
         <Link href="/our-story" onClick={close}>Our story</Link>
         <Link href="/contact" onClick={close}>Contact</Link>
+        <Link href="/account/orders" onClick={close}>Your orders</Link>
         <Link className="mobile-only" href="/search" onClick={close}>Search</Link>
       </nav>
       <div className="header-actions storefront-actions">
         <Link href="/search" aria-label="Search">Search</Link>
-        <Link href="/account" className="storefront-account-link" aria-label="Your account" title="Your account"><UserRound size={21} strokeWidth={1.8}/></Link>
       </div>
+      <Link href="/account" className="storefront-account-link" aria-label="Your account" title="Your account"><UserRound size={21} strokeWidth={1.8}/></Link>
       <Link className="storefront-cart-link" href="/cart" aria-label={`Shopping cart, ${bagCount} items`}><ShoppingCart size={22} strokeWidth={1.8}/><span className="storefront-cart-count">{bagCount}</span></Link>
     </header>
   );
