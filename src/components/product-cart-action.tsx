@@ -71,7 +71,7 @@ export default function ProductCartAction({
       window.removeEventListener("zeecity-cart-updated", update);
       window.removeEventListener("storage", update);
     };
-  }, [syncQuantity]);
+  }, [syncQuantity, sessionState]);
 
   const change = async (next: number) => {
     if (!(await requireSession())) return;
@@ -95,12 +95,12 @@ export default function ProductCartAction({
     syncQuantity();
   };
 
-  if (sessionState === "checking" || sessionState === "signed-out") {
-    return (
-      <button type="button" disabled className="zeecity-add-button" aria-label="Sign in to add this product to your bag">
-        {sessionState === "checking" ? "Checking account…" : "Sign in to add"}
-      </button>
-    );
+  if (sessionState === "checking") {
+    return <button type="button" disabled className="zeecity-add-button">Checking account…</button>;
+  }
+
+  if (sessionState === "signed-out") {
+    return <button type="button" onClick={() => void requireSession()} className="zeecity-add-button">Sign in to add</button>;
   }
 
   if (quantity > 0) {
