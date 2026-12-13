@@ -75,7 +75,7 @@ export default function CartPage() {
         {items.length === 0 ? (
           <div className="mt-8 border border-[#e5ded7] bg-white p-10 text-center">
             <p className="text-sm text-[#77716d]">Your bag is waiting for something lovely.</p>
-            <Link href="/shop" className="mt-6 inline-block bg-[#292321] px-6 py-4 text-xs uppercase tracking-widest text-white">Explore the collection</Link>
+            <Link href="/shop" className="zeecity-cart-checkout-cta mt-6 inline-block px-6 py-4 text-xs uppercase tracking-widest">Explore the collection</Link>
           </div>
         ) : (
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_320px]">
@@ -102,7 +102,7 @@ export default function CartPage() {
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between text-sm"><span>Subtotal</span><strong>{money(subtotal)}</strong></div>
               <p className="mt-3 text-xs leading-5 text-[#77716d]">Delivery fees are confirmed during checkout.</p>
-              <Link href="/checkout" className="mt-7 block bg-[#292321] px-5 py-4 text-center text-xs uppercase tracking-widest text-white">Continue to checkout</Link>
+              <Link href="/checkout" className="zeecity-cart-checkout-cta mt-7 block px-5 py-4 text-center text-xs uppercase tracking-widest">Continue to checkout</Link>
             </aside>
           </div>
         )}
